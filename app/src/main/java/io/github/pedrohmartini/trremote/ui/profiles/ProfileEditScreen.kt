@@ -1,10 +1,5 @@
 package io.github.pedrohmartini.trremote.ui.profiles
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pedrohmartini.trremote.R
 import io.github.pedrohmartini.trremote.data.FormField
+import io.github.pedrohmartini.trremote.ui.rememberWithLocalNetwork
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,7 +135,8 @@ private fun ProfileFields(
     modifier: Modifier,
 ) {
     val form = state.form
-    val testConnection = rememberConnectionTest(viewModel::test)
+    // Pede a permissão (se faltar) e testa em seguida, autorizada ou não.
+    val testConnection = rememberWithLocalNetwork(viewModel::test)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Field(
@@ -224,27 +220,6 @@ private fun ProfileFields(
 
         Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.save))
-        }
-    }
-}
-
-/**
- * A partir do Android 17 o usuário precisa autorizar o acesso à rede local.
- * Pede a permissão (se faltar) e testa em seguida, autorizada ou não.
- */
-@Composable
-private fun rememberConnectionTest(test: () -> Unit): () -> Unit {
-    val context = LocalContext.current
-    val launcher =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { test() }
-    return {
-        if (Build.VERSION.SDK_INT >= 37 &&
-            context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            launcher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
-        } else {
-            test()
         }
     }
 }

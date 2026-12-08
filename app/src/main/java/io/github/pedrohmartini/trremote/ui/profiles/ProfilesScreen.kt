@@ -34,12 +34,25 @@ import io.github.pedrohmartini.trremote.R
 @Composable
 fun ProfilesScreen(
     viewModel: ProfilesViewModel,
+    onBack: () -> Unit,
     onAdd: () -> Unit,
     onEdit: (String) -> Unit,
 ) {
     val data by viewModel.data.collectAsStateWithLifecycle()
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.servers)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.servers)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painterResource(R.drawable.ic_back),
+                            contentDescription = stringResource(R.string.back),
+                        )
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAdd,

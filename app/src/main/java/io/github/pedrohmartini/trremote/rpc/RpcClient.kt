@@ -57,6 +57,8 @@ class RpcClient(
 
     suspend fun sessionGet(): Session = decode(call("session-get"))
 
+    suspend fun sessionStats(): SessionStats = decode(call("session-stats"))
+
     /** [ids] nulo pede todos os torrents. */
     suspend fun torrentGet(
         ids: List<Int>? = null,

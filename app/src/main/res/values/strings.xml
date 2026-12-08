@@ -34,4 +34,46 @@
 
     <string name="test_connection">Testar conexão</string>
     <string name="test_success">Conectado: Transmission %1$s (RPC %2$d)</string>
+
+    <string name="no_active_server">Nenhum servidor cadastrado.</string>
+    <string name="no_torrents">Nenhum torrent neste servidor.</string>
+    <string name="no_torrents_found">Nenhum torrent com esse filtro ou busca.</string>
+    <string name="no_connection">Sem conexão. %1$s</string>
+    <string name="try_again">Tentar de novo</string>
+    <string name="switch_server">Trocar de servidor</string>
+    <string name="manage_servers">Gerenciar servidores</string>
+    <string name="search">Buscar</string>
+    <string name="search_hint">Buscar por nome</string>
+    <string name="close_search">Fechar busca</string>
+    <string name="sort">Ordenar</string>
+
+    <string name="sort_name">Nome</string>
+    <string name="sort_added">Data de adição</string>
+    <string name="sort_queue">Posição na fila</string>
+    <string name="sort_size">Tamanho</string>
+    <string name="sort_progress">Concluído</string>
+    <string name="sort_down_speed">Velocidade de download</string>
+    <string name="sort_up_speed">Velocidade de upload</string>
+
+    <string name="filter_all">Todos</string>
+    <string name="filter_downloading">Baixando</string>
+    <string name="filter_queue_down">Fila de download</string>
+    <string name="filter_seeding">Semeando</string>
+    <string name="filter_queue_up">Fila de upload</string>
+    <string name="filter_paused">Pausados</string>
+    <string name="filter_complete">Completos</string>
+    <string name="filter_incomplete">Incompletos</string>
+    <string name="filter_active">Ativos</string>
+    <string name="filter_checking">Verificando</string>
+    <string name="filter_error">Com erro</string>
+
+    <string name="status_stopped">Pausado</string>
+    <string name="status_check_wait">Aguardando verificação</string>
+    <string name="status_download_wait">Na fila para baixar</string>
+    <string name="status_seed_wait">Na fila para semear</string>
+    <string name="status_checking_percent">Verificando (%1$s)</string>
+    <string name="status_metadata_percent">Baixando metadados (%1$s)</string>
+    <string name="status_error">Erro: %1$s</string>
+    <string name="progress_of_size">%1$s de %2$s</string>
+    <string name="eta_remaining">Restam %1$s</string>
 </resources>

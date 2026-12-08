@@ -55,13 +55,13 @@ testar antes de seguir.
 
 ## Fase 4 — Lista de torrents
 
-- [ ] Barra superior: nome do perfil ativo (toque abre a troca de servidor) e velocidades
+- [x] Barra superior: nome do perfil ativo (toque abre a troca de servidor) e velocidades
       totais ↓ ↑.
-- [ ] Item da lista: nome, barra de progresso, status, ↓/↑, tempo restante, tamanho.
-- [ ] Filtros por status com os mesmos nomes do desktop (`../TrRemote/src/filters.rs`): Todos,
+- [x] Item da lista: nome, barra de progresso, status, ↓/↑, tempo restante, tamanho.
+- [x] Filtros por status com os mesmos nomes do desktop (`../TrRemote/src/filters.rs`): Todos,
       Baixando, Fila de download, Semeando, Fila de upload, Pausados, Completos, Incompletos,
       Ativos, Verificando, Com erro — com contagem; busca por nome; ordenação básica.
-- [ ] Atualização a cada 3 s (padrão do desktop) só com a tela visível
+- [x] Atualização a cada 3 s (padrão do desktop) só com a tela visível
       (`repeatOnLifecycle`); puxar para atualizar; estados de "carregando", "sem conexão" e
       "lista vazia".
 - **Pronto quando:** a lista acompanha o servidor em tempo real e os filtros batem com o desktop.

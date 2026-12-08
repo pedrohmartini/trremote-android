@@ -10,3 +10,10 @@ data class Session(
     @SerialName("rpc-version") val rpcVersion: Int = 0,
     @SerialName("download-dir") val downloadDir: String = "",
 )
+
+/** Velocidades totais do servidor (`session-stats`), em bytes por segundo. */
+@Serializable
+data class SessionStats(
+    val downloadSpeed: Long = 0,
+    val uploadSpeed: Long = 0,
+)

@@ -12,3 +12,5 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
   por link ou arquivo `.torrent`, com testes.
 - Perfis de servidor: lista, cadastro e edição, escolha do servidor ativo e teste de conexão;
   senhas cifradas com o Android Keystore; HTTP sem TLS permitido.
+- Lista de torrents como tela inicial: progresso, status, velocidades e tempo restante; filtros por
+  status, busca, ordenação, troca de servidor e atualização a cada 3 s com a tela visível.

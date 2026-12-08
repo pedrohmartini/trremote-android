@@ -14,9 +14,14 @@ import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditScreen
 import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditViewModel
 import io.github.pedrohmartini.trremote.ui.profiles.ProfilesScreen
 import io.github.pedrohmartini.trremote.ui.profiles.ProfilesViewModel
+import io.github.pedrohmartini.trremote.ui.torrents.TorrentListScreen
+import io.github.pedrohmartini.trremote.ui.torrents.TorrentListViewModel
 import kotlinx.serialization.Serializable
 
 // Cada tela tem uma "rota"; os parâmetros viajam dentro dela.
+@Serializable
+private data object TorrentsRoute
+
 @Serializable
 private data object ProfilesRoute
 
@@ -27,13 +32,22 @@ private data class ProfileEditRoute(val id: String? = null)
 @Composable
 fun TrRemoteNavHost(profiles: ProfileRepository) {
     val navController = rememberNavController()
-    NavHost(navController, startDestination = ProfilesRoute) {
+    NavHost(navController, startDestination = TorrentsRoute) {
+        composable<TorrentsRoute> {
+            TorrentListScreen(
+                viewModel = viewModel(
+                    factory = viewModelFactory { initializer { TorrentListViewModel(profiles) } },
+                ),
+                onManageServers = dropUnlessResumed { navController.navigate(ProfilesRoute) },
+            )
+        }
         composable<ProfilesRoute> {
             ProfilesScreen(
                 viewModel = viewModel(
                     factory = viewModelFactory { initializer { ProfilesViewModel(profiles) } },
                 ),
                 // dropUnlessResumed ignora um segundo toque durante a troca de tela.
+                onBack = dropUnlessResumed { navController.popBackStack() },
                 onAdd = dropUnlessResumed { navController.navigate(ProfileEditRoute()) },
                 onEdit = { id ->
                     navController.navigate(ProfileEditRoute(id)) { launchSingleTop = true }
