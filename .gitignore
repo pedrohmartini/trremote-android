@@ -1,0 +1,17 @@
+# Gradle e compilação
+.gradle/
+build/
+.kotlin/
+
+# Configuração local e IDE
+local.properties
+.idea/
+*.iml
+
+# Chaves de assinatura (nunca vão para o git)
+*.jks
+*.keystore
+keystore.properties
+
+# Claude Code (configurações locais)
+.claude/settings.local.json

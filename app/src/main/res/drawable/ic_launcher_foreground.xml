@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="128"
+    android:viewportHeight="128">
+    <!-- Mesmo desenho do TrRemote desktop, reduzido para caber na área segura. -->
+    <group
+        android:pivotX="64"
+        android:pivotY="64"
+        android:scaleX="0.75"
+        android:scaleY="0.75">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M42,32v40h-14l20,22 20,-22H54V32z" />
+        <path
+            android:fillColor="#8FF0A4"
+            android:pathData="M80,96V56h-12l20,-22 20,22H94v40z" />
+    </group>
+</vector>

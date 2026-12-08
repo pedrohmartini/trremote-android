@@ -1,0 +1,105 @@
+# Plano — TrRemote para Android
+
+Cada fase termina com algo que roda no celular (ou testes passando) e uma pausa para o usuário
+testar antes de seguir.
+
+## Fase 0 — Ambiente
+
+- [x] Instalar o Android Studio (tarball oficial em `~/.local/share/android-studio` ou via
+      JetBrains Toolbox; evitar o Flatpak, que atrapalha o acesso ao `adb`/USB).
+- [x] Pelo Studio, instalar SDK Platform mais recente, Build-Tools e Platform-Tools (`adb`).
+- [x] Definir `ANDROID_HOME` (`~/Android/Sdk`) e pôr `platform-tools` no `PATH`.
+- [x] No Poco X7 Pro: Configurações → Sobre o telefone → tocar 7× em "Versão do HyperOS"
+      para liberar as Opções do desenvolvedor; ativar **Depuração USB** e **Instalar via USB**
+      (no HyperOS este último pode exigir conta Xiaomi logada). Alternativa: **Depuração sem fio**
+      (`adb pair` + `adb connect`).
+- [x] `adb devices` mostra o celular.
+
+## Fase 1 — Esqueleto
+
+- [x] Projeto Gradle (Kotlin DSL + version catalog `gradle/libs.versions.toml`), módulo `app`,
+      pacote `io.github.pedrohmartini.trremote`.
+- [x] Tela "Olá" em Compose com Material You e claro/escuro do sistema; travado em retrato.
+- [x] Ícone provisório, nome "TrRemote".
+- [x] `git init`, `.gitignore` (inclui `local.properties`, `*.jks`, `build/`), `LICENSE` (GPL-2.0),
+      `README.md`, `CHANGELOG.md`.
+- **Pronto quando:** `./gradlew installDebug` abre o app no Poco e as cores seguem o papel de parede.
+
+## Fase 2 — Cliente RPC (sem interface)
+
+- [ ] `rpc/RpcClient`: POST JSON `{method, arguments, tag}`, repetição automática no 409 guardando
+      o `X-Transmission-Session-Id`, Basic Auth, timeout configurável, erros tipados
+      (rede, autenticação 401, resposta do servidor `result != "success"`).
+- [ ] Tipos: `Torrent`, `TorrentStatus` (0–6), `Session` (inclui `rpc-version`, `download-dir`),
+      `TorrentFile`, `Tracker`.
+- [ ] Métodos: `session-get`, `torrent-get` (só os campos necessários), `torrent-start`,
+      `torrent-start-now`, `torrent-stop`, `torrent-verify`, `torrent-reannounce`,
+      `torrent-remove` (com/sem apagar dados), `torrent-add` (magnet/URL ou `metainfo` em base64).
+- [ ] Testes com MockWebServer (token 409, 401, parsing de torrent real). Referência:
+      `../TrRemote/src/rpc/client.rs` e `types.rs`.
+- **Pronto quando:** `./gradlew test` passa.
+
+## Fase 3 — Perfis de servidor
+
+- [ ] Modelo de perfil igual ao desktop: nome, host, porta (9091), caminho
+      (`/transmission/rpc`), HTTPS, usuário, senha, timeout (30 s).
+- [ ] DataStore para os perfis; senha cifrada com Keystore.
+- [ ] Telas: lista de perfis, criar/editar, botão **Testar conexão** (faz `session-get` e mostra a
+      versão do Transmission), escolher o perfil ativo.
+- [ ] Liberar HTTP no `network_security_config`.
+- [ ] Permissão de rede local: com `targetSdk 37`, o Android 17+ exige `ACCESS_LOCAL_NETWORK`
+      (pedida em tempo de execução) para acessar servidores da rede de casa.
+- Perfis esperados: Raspberry, PC (casa), PC via VPN.
+- **Pronto quando:** o teste de conexão funciona com os dois servidores de casa e com o PC pela VPN.
+
+## Fase 4 — Lista de torrents
+
+- [ ] Barra superior: nome do perfil ativo (toque abre a troca de servidor) e velocidades
+      totais ↓ ↑.
+- [ ] Item da lista: nome, barra de progresso, status, ↓/↑, tempo restante, tamanho.
+- [ ] Filtros por status com os mesmos nomes do desktop (`../TrRemote/src/filters.rs`): Todos,
+      Baixando, Fila de download, Semeando, Fila de upload, Pausados, Completos, Incompletos,
+      Ativos, Verificando, Com erro — com contagem; busca por nome; ordenação básica.
+- [ ] Atualização a cada 3 s (padrão do desktop) só com a tela visível
+      (`repeatOnLifecycle`); puxar para atualizar; estados de "carregando", "sem conexão" e
+      "lista vazia".
+- **Pronto quando:** a lista acompanha o servidor em tempo real e os filtros batem com o desktop.
+
+## Fase 5 — Ações
+
+- [ ] Toque longo entra em seleção múltipla; ações: iniciar, iniciar agora, pausar, verificar,
+      reanunciar, remover.
+- [ ] Remover pede confirmação, com opção "apagar também os dados".
+- [ ] Ações também na tela de detalhes; retorno visual (snackbar) em erro.
+- **Pronto quando:** todas as ações funcionam em um e em vários torrents.
+
+## Fase 6 — Adicionar torrent
+
+- [ ] Botão flutuante: colar link magnet/URL ou escolher arquivo `.torrent` (seletor do sistema).
+- [ ] Opções: pasta de download (padrão do servidor), iniciar pausado.
+- [ ] Abrir pelo sistema: links `magnet:` do navegador, arquivos `.torrent` (gerenciador de
+      arquivos/downloads) e "Compartilhar" para o app — escolhendo o servidor se necessário.
+- **Pronto quando:** tocar num magnet no navegador do Poco adiciona o torrent no servidor escolhido.
+
+## Fase 7 — Detalhes do torrent
+
+- [ ] Abas **Geral** (status, progresso, tamanhos, razão, pasta, hash, datas, erro),
+      **Arquivos** (lista com progresso, somente leitura) e **Trackers** (somente leitura).
+- **Pronto quando:** as informações batem com as do desktop para o mesmo torrent.
+
+## Fase 8 — Versão 0.1.0
+
+- [ ] Ícone definitivo; tela "Sobre" (versão, licença, link do repositório).
+- [ ] Chave de assinatura de release (`.jks` fora do git, com **backup** — sem ela, atualizar
+      exige desinstalar); `./gradlew assembleRelease` com R8.
+- [ ] `versionName` SemVer `0.MINOR.PATCH` e `versionCode` crescente; entrada no `CHANGELOG.md`;
+      propor a versão e pedir confirmação antes de criar a tag.
+- [ ] Instalar o APK de release no Poco e usar por alguns dias.
+
+## Depois (uma função por vez)
+
+Limites de velocidade e modo tartaruga · prioridade e seleção de arquivos (também ao adicionar,
+lendo o `.torrent`) · mover dados de pasta · renomear · fila (mover para cima/baixo) ·
+editar trackers · peers · preferências do servidor · estatísticas · filtros por tracker e por pasta ·
+gráfico de velocidade · troca automática de perfil (Wi-Fi de casa × VPN) · inglês · tablet/paisagem ·
+publicar no GitHub (releases com APK).
