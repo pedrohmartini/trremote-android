@@ -1,11 +1,13 @@
 package io.github.pedrohmartini.trremote.ui.torrents
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +29,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,6 +59,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -71,8 +75,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.pedrohmartini.trremote.R
+import io.github.pedrohmartini.trremote.ui.add.AddTorrentActivity
 import io.github.pedrohmartini.trremote.ui.formatSpeed
 import io.github.pedrohmartini.trremote.ui.rememberWithLocalNetwork
 
@@ -89,11 +95,13 @@ data class TorrentListActions(
     val onClearSelection: () -> Unit = {},
     val onAction: (TorrentAction) -> Unit = {},
     val onNoticeShown: () -> Unit = {},
+    val onAdd: () -> Unit = {},
 )
 
 @Composable
 fun TorrentListScreen(viewModel: TorrentListViewModel, onManageServers: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     // Só atualiza com a tela visível: para ao sair do app ou ir para outra tela.
@@ -120,6 +128,9 @@ fun TorrentListScreen(viewModel: TorrentListViewModel, onManageServers: () -> Un
             onClearSelection = viewModel::clearSelection,
             onAction = viewModel::perform,
             onNoticeShown = viewModel::noticeShown,
+            onAdd = dropUnlessResumed {
+                context.startActivity(Intent(context, AddTorrentActivity::class.java))
+            },
         ),
     )
 }
@@ -166,6 +177,13 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            if (state.active != null && !selecting) {
+                FloatingActionButton(onClick = actions.onAdd) {
+                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_torrent))
+                }
+            }
+        },
         topBar = {
             if (selecting) {
                 SelectionBar(state.selected.size, actions, onRemove = { confirmRemove = true })
@@ -237,7 +255,12 @@ private fun TorrentRows(state: TorrentListState, actions: TorrentListActions) {
     ) {
         // Trocar de filtro ou ordenação volta ao topo.
         val listState = key(state.filter, state.order) { rememberLazyListState() }
-        LazyColumn(Modifier.fillMaxSize(), state = listState) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            state = listState,
+            // Espaço no fim para o botão "+" não cobrir o último torrent.
+            contentPadding = PaddingValues(bottom = 88.dp),
+        ) {
             if (state.visible.isEmpty()) {
                 // Dentro da lista para o "puxar para atualizar" continuar funcionando.
                 item {

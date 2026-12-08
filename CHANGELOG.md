@@ -16,3 +16,6 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
   status, busca, ordenação, troca de servidor e atualização a cada 3 s com a tela visível.
 - Ações nos torrents: toque longo seleciona um ou vários; iniciar, iniciar agora, pausar, verificar
   dados, reanunciar e remover (com confirmação e opção de apagar os dados).
+- Adicionar torrent: botão **+** na lista, link magnet/URL ou arquivo `.torrent`, escolha do
+  servidor e da pasta, opção de iniciar pausado; abre links `magnet:`, arquivos `.torrent` e
+  "Compartilhar" vindos de outros apps.

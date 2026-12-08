@@ -98,4 +98,18 @@
     <string name="remove_delete_data_text">Os arquivos baixados também serão apagados do disco. Isso não pode ser desfeito.</string>
     <string name="remove_delete_data">Apagar também os dados</string>
     <string name="remove_and_delete">Remover e apagar</string>
+
+    <string name="add_torrent">Adicionar torrent</string>
+    <string name="add">Adicionar</string>
+    <string name="link_field">Link magnet ou URL do .torrent</string>
+    <string name="pick_torrent_file">Escolher arquivo .torrent</string>
+    <string name="remove_file">Tirar o arquivo</string>
+    <string name="server">Servidor</string>
+    <string name="download_folder">Pasta de download (no servidor)</string>
+    <string name="download_folder_hint">Em branco usa a pasta padrão do servidor</string>
+    <string name="add_paused">Iniciar pausado</string>
+    <string name="error_link">Cole um link que comece com magnet:, http:// ou https://</string>
+    <string name="error_file">Não foi possível ler: o arquivo não parece ser um .torrent.</string>
+    <string name="torrent_added">Torrent adicionado em %1$s</string>
+    <string name="torrent_duplicate">%1$s já tinha esse torrent</string>
 </resources>

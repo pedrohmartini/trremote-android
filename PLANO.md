@@ -77,9 +77,9 @@ testar antes de seguir.
 
 ## Fase 6 — Adicionar torrent
 
-- [ ] Botão flutuante: colar link magnet/URL ou escolher arquivo `.torrent` (seletor do sistema).
-- [ ] Opções: pasta de download (padrão do servidor), iniciar pausado.
-- [ ] Abrir pelo sistema: links `magnet:` do navegador, arquivos `.torrent` (gerenciador de
+- [x] Botão flutuante: colar link magnet/URL ou escolher arquivo `.torrent` (seletor do sistema).
+- [x] Opções: pasta de download (padrão do servidor), iniciar pausado.
+- [x] Abrir pelo sistema: links `magnet:` do navegador, arquivos `.torrent` (gerenciador de
       arquivos/downloads) e "Compartilhar" para o app — escolhendo o servidor se necessário.
 - **Pronto quando:** tocar num magnet no navegador do Poco adiciona o torrent no servidor escolhido.
 
