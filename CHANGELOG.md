@@ -8,3 +8,5 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
 
 - Esqueleto do app: tela inicial com Material You, tema claro/escuro do sistema, somente retrato
   e ícone provisório.
+- Cliente RPC do Transmission (ainda sem interface): sessão, lista de torrents, ações e adição
+  por link ou arquivo `.torrent`, com testes.

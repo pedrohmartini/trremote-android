@@ -27,15 +27,15 @@ testar antes de seguir.
 
 ## Fase 2 — Cliente RPC (sem interface)
 
-- [ ] `rpc/RpcClient`: POST JSON `{method, arguments, tag}`, repetição automática no 409 guardando
+- [x] `rpc/RpcClient`: POST JSON `{method, arguments, tag}`, repetição automática no 409 guardando
       o `X-Transmission-Session-Id`, Basic Auth, timeout configurável, erros tipados
       (rede, autenticação 401, resposta do servidor `result != "success"`).
-- [ ] Tipos: `Torrent`, `TorrentStatus` (0–6), `Session` (inclui `rpc-version`, `download-dir`),
+- [x] Tipos: `Torrent`, `TorrentStatus` (0–6), `Session` (inclui `rpc-version`, `download-dir`),
       `TorrentFile`, `Tracker`.
-- [ ] Métodos: `session-get`, `torrent-get` (só os campos necessários), `torrent-start`,
+- [x] Métodos: `session-get`, `torrent-get` (só os campos necessários), `torrent-start`,
       `torrent-start-now`, `torrent-stop`, `torrent-verify`, `torrent-reannounce`,
       `torrent-remove` (com/sem apagar dados), `torrent-add` (magnet/URL ou `metainfo` em base64).
-- [ ] Testes com MockWebServer (token 409, 401, parsing de torrent real). Referência:
+- [x] Testes com MockWebServer (token 409, 401, parsing de torrent real). Referência:
       `../TrRemote/src/rpc/client.rs` e `types.rs`.
 - **Pronto quando:** `./gradlew test` passa.
 
@@ -46,7 +46,7 @@ testar antes de seguir.
 - [ ] DataStore para os perfis; senha cifrada com Keystore.
 - [ ] Telas: lista de perfis, criar/editar, botão **Testar conexão** (faz `session-get` e mostra a
       versão do Transmission), escolher o perfil ativo.
-- [ ] Liberar HTTP no `network_security_config`.
+- [ ] Permissão `INTERNET` no manifesto e HTTP liberado no `network_security_config`.
 - [ ] Permissão de rede local: com `targetSdk 37`, o Android 17+ exige `ACCESS_LOCAL_NETWORK`
       (pedida em tempo de execução) para acessar servidores da rede de casa.
 - Perfis esperados: Raspberry, PC (casa), PC via VPN.
