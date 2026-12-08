@@ -68,10 +68,11 @@ testar antes de seguir.
 
 ## Fase 5 — Ações
 
-- [ ] Toque longo entra em seleção múltipla; ações: iniciar, iniciar agora, pausar, verificar,
+- [x] Toque longo entra em seleção múltipla; ações: iniciar, iniciar agora, pausar, verificar,
       reanunciar, remover.
-- [ ] Remover pede confirmação, com opção "apagar também os dados".
-- [ ] Ações também na tela de detalhes; retorno visual (snackbar) em erro.
+- [x] Remover pede confirmação, com opção "apagar também os dados".
+- [x] Retorno visual (snackbar) em erro. As ações na tela de detalhes ficam para a fase 7,
+      quando a tela existir.
 - **Pronto quando:** todas as ações funcionam em um e em vários torrents.
 
 ## Fase 6 — Adicionar torrent
@@ -86,6 +87,7 @@ testar antes de seguir.
 
 - [ ] Abas **Geral** (status, progresso, tamanhos, razão, pasta, hash, datas, erro),
       **Arquivos** (lista com progresso, somente leitura) e **Trackers** (somente leitura).
+- [ ] Mesmas ações da lista (fase 5) na tela de detalhes.
 - **Pronto quando:** as informações batem com as do desktop para o mesmo torrent.
 
 ## Fase 8 — Versão 0.1.0

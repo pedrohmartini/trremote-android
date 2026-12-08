@@ -1,5 +1,6 @@
 package io.github.pedrohmartini.trremote.ui.torrents
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -22,12 +24,13 @@ import io.github.pedrohmartini.trremote.ui.formatSize
 import io.github.pedrohmartini.trremote.ui.formatSpeed
 
 @Composable
-fun TorrentItem(torrent: Torrent, modifier: Modifier = Modifier) {
+fun TorrentItem(torrent: Torrent, selected: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val detail = MaterialTheme.typography.bodySmall
     Column(
         modifier
             .fillMaxWidth()
+            .background(if (selected) colors.secondaryContainer else Color.Transparent)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

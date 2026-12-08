@@ -10,6 +10,7 @@ import io.github.pedrohmartini.trremote.rpc.SessionStats
 import io.github.pedrohmartini.trremote.rpc.Torrent
 import io.github.pedrohmartini.trremote.ui.connectionErrorMessage
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Mesmo intervalo padrão do desktop. */
 private const val REFRESH_MILLIS = 3_000L
+private const val APPLY_MILLIS = 500L
 
 data class TorrentListState(
     /** Falso até os perfis serem lidos do disco. */
@@ -38,9 +40,13 @@ data class TorrentListState(
     val filter: TorrentFilter = TorrentFilter.ALL,
     val query: String = "",
     val order: SortOrder = SortOrder(),
+    /** Hashes dos torrents marcados; não vazio = modo de seleção. */
+    val selected: Set<String> = emptySet(),
+    /** Aviso a mostrar uma vez, depois de uma ação. */
+    val notice: ActionNotice? = null,
 ) {
     val visible: List<Torrent> by lazy {
-        visibleTorrents(torrents.orEmpty(), filter, query, order)
+        visibleTorrents(torrents.orEmpty(), filter, query, order, keep = selected)
     }
 
     /** Quantos torrents cada filtro tem. */
@@ -79,6 +85,7 @@ class TorrentListViewModel(
                         torrents = it.torrents.takeIf { keep },
                         stats = it.stats.takeIf { keep },
                         error = it.error.takeIf { keep },
+                        selected = if (keep) it.selected else emptySet(),
                         refreshing = false,
                     )
                 }
@@ -95,8 +102,16 @@ class TorrentListViewModel(
         try {
             val torrents = client.torrentGet()
             val stats = client.sessionStats()
+            val existing = torrents.mapTo(HashSet()) { it.hashString }
             _state.update {
-                it.copy(torrents = torrents, stats = stats, error = null, refreshing = false)
+                it.copy(
+                    torrents = torrents,
+                    stats = stats,
+                    error = null,
+                    refreshing = false,
+                    // O que foi removido (aqui ou em outro cliente) sai da seleção.
+                    selected = it.selected.intersect(existing),
+                )
             }
         } catch (e: RpcException) {
             _state.update {
@@ -115,6 +130,40 @@ class TorrentListViewModel(
     fun setQuery(query: String) = _state.update { it.copy(query = query) }
 
     fun sortBy(key: SortKey) = _state.update { it.copy(order = it.order.select(key)) }
+
+    fun toggleSelection(hash: String) = _state.update {
+        it.copy(selected = if (hash in it.selected) it.selected - hash else it.selected + hash)
+    }
+
+    /** Marca tudo o que o filtro e a busca estão mostrando. */
+    fun selectAll() = _state.update { state ->
+        state.copy(selected = state.visible.mapTo(HashSet()) { it.hashString })
+    }
+
+    fun clearSelection() = _state.update { it.copy(selected = emptySet()) }
+
+    /** Aplica a ação aos selecionados e sai do modo de seleção. */
+    fun perform(action: TorrentAction) {
+        val profile = _state.value.active ?: return
+        val hashes = _state.value.selected.toList()
+        if (hashes.isEmpty()) return
+        clearSelection()
+        viewModelScope.launch {
+            val notice = try {
+                RpcClient(repository.rpcConfig(profile)).perform(action, hashes)
+                // Reanunciar não muda nada na lista; sem aviso pareceria não ter feito nada.
+                ActionNotice(action).takeIf { action == TorrentAction.REANNOUNCE }
+            } catch (e: RpcException) {
+                ActionNotice(action, connectionErrorMessage(e))
+            }
+            _state.update { it.copy(notice = notice) }
+            // O servidor aplica a ação um instante depois de responder.
+            delay(APPLY_MILLIS)
+            refreshRequests.trySend(Unit)
+        }
+    }
+
+    fun noticeShown() = _state.update { it.copy(notice = null) }
 
     fun setActiveProfile(id: String) {
         viewModelScope.launch { repository.setActive(id) }

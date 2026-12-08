@@ -67,24 +67,25 @@ class RpcClient(
         if (ids != null && ids.isEmpty()) return emptyList()
         val arguments = buildJsonObject {
             putJsonArray("fields") { fields.forEach { add(it) } }
-            if (ids != null) putIds(ids)
+            if (ids != null) putJsonArray("ids") { ids.forEach { add(it) } }
         }
         return decode<TorrentList>(call("torrent-get", arguments)).torrents
     }
 
-    suspend fun torrentStart(ids: List<Int>) = action("torrent-start", ids)
+    // As ações identificam os torrents pelo hash: o id numérico muda quando o servidor reinicia.
+    suspend fun torrentStart(hashes: List<String>) = action("torrent-start", hashes)
 
     /** Inicia ignorando a fila. */
-    suspend fun torrentStartNow(ids: List<Int>) = action("torrent-start-now", ids)
+    suspend fun torrentStartNow(hashes: List<String>) = action("torrent-start-now", hashes)
 
-    suspend fun torrentStop(ids: List<Int>) = action("torrent-stop", ids)
+    suspend fun torrentStop(hashes: List<String>) = action("torrent-stop", hashes)
 
-    suspend fun torrentVerify(ids: List<Int>) = action("torrent-verify", ids)
+    suspend fun torrentVerify(hashes: List<String>) = action("torrent-verify", hashes)
 
-    suspend fun torrentReannounce(ids: List<Int>) = action("torrent-reannounce", ids)
+    suspend fun torrentReannounce(hashes: List<String>) = action("torrent-reannounce", hashes)
 
-    suspend fun torrentRemove(ids: List<Int>, deleteData: Boolean) =
-        action("torrent-remove", ids) { put("delete-local-data", deleteData) }
+    suspend fun torrentRemove(hashes: List<String>, deleteData: Boolean) =
+        action("torrent-remove", hashes) { put("delete-local-data", deleteData) }
 
     /** [downloadDir] nulo usa a pasta padrão do servidor. */
     suspend fun torrentAdd(
@@ -109,19 +110,16 @@ class RpcClient(
 
     private suspend fun action(
         method: String,
-        ids: List<Int>,
+        hashes: List<String>,
         extra: JsonObjectBuilder.() -> Unit = {},
     ) {
         // Nunca enviar lista vazia: não há o que fazer, e "sem ids" significa TODOS.
-        if (ids.isEmpty()) return
+        if (hashes.isEmpty()) return
         call(method, buildJsonObject {
-            putIds(ids)
+            // O protocolo aceita hashes no mesmo campo dos ids.
+            putJsonArray("ids") { hashes.forEach { add(it) } }
             extra()
         })
-    }
-
-    private fun JsonObjectBuilder.putIds(ids: List<Int>) {
-        putJsonArray("ids") { ids.forEach { add(it) } }
     }
 
     /** Faz a chamada e devolve o objeto `arguments` da resposta. */

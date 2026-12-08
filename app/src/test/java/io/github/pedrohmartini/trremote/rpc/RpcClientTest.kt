@@ -58,8 +58,7 @@ class RpcClientTest {
 
     private fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
 
-    private fun JsonObject.ids() =
-        getValue("ids").jsonArray.map { it.jsonPrimitive.content.toInt() }
+    private fun JsonObject.ids() = getValue("ids").jsonArray.map { it.jsonPrimitive.content }
 
     private inline fun <reified T : Throwable> assertFails(crossinline block: suspend () -> Unit): T =
         assertThrows(T::class.java) { runBlocking { block() } }
@@ -224,9 +223,9 @@ class RpcClientTest {
     // ---- Ações ----
 
     @Test
-    fun `acoes usam o metodo certo e os ids`() = runBlocking {
+    fun `acoes usam o metodo certo e os hashes`() = runBlocking {
         val client = client()
-        val actions: List<Pair<String, suspend (List<Int>) -> Unit>> = listOf(
+        val actions: List<Pair<String, suspend (List<String>) -> Unit>> = listOf(
             "torrent-start" to client::torrentStart,
             "torrent-start-now" to client::torrentStartNow,
             "torrent-stop" to client::torrentStop,
@@ -235,11 +234,11 @@ class RpcClientTest {
         )
         for ((method, action) in actions) {
             enqueueSuccess()
-            action(listOf(3, 7))
+            action(listOf("aa", "bb"))
 
             val body = takeBody()
             assertEquals(method, body.text("method"))
-            assertEquals(listOf(3, 7), body.arguments().ids())
+            assertEquals(listOf("aa", "bb"), body.arguments().ids())
         }
     }
 
@@ -248,7 +247,7 @@ class RpcClientTest {
         val client = client()
         for (delete in listOf(false, true)) {
             enqueueSuccess()
-            client.torrentRemove(listOf(1), delete)
+            client.torrentRemove(listOf("aa"), delete)
 
             val body = takeBody()
             assertEquals("torrent-remove", body.text("method"))

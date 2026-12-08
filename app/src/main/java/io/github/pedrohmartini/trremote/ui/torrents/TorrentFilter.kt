@@ -62,6 +62,8 @@ fun visibleTorrents(
     filter: TorrentFilter,
     query: String,
     order: SortOrder,
+    /** Hashes que aparecem mesmo fora do filtro: os selecionados nunca ficam escondidos. */
+    keep: Set<String> = emptySet(),
 ): List<Torrent> {
     // O Collator ordena como um dicionário: ignora maiúsculas e trata acentos.
     val collator = Collator.getInstance(Locale.forLanguageTag("pt-BR"))
@@ -78,7 +80,10 @@ fun visibleTorrents(
     val directed = if (order.descending) byKey.reversed() else byKey
     val text = query.trim()
     return torrents
-        .filter { filter.matches(it) && it.name.contains(text, ignoreCase = true) }
+        .filter {
+            it.hashString in keep ||
+                (filter.matches(it) && it.name.contains(text, ignoreCase = true))
+        }
         // Empates ficam em ordem de nome, para os itens não trocarem de lugar sozinhos.
         .sortedWith(directed.then(byName))
 }

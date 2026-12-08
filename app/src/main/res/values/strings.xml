@@ -76,4 +76,26 @@
     <string name="status_error">Erro: %1$s</string>
     <string name="progress_of_size">%1$s de %2$s</string>
     <string name="eta_remaining">Restam %1$s</string>
+
+    <string name="select">Selecionar</string>
+    <string name="select_all">Selecionar todos</string>
+    <string name="cancel_selection">Cancelar seleção</string>
+    <string name="more_actions">Mais ações</string>
+    <string name="action_start">Iniciar</string>
+    <string name="action_start_now">Iniciar agora</string>
+    <string name="action_stop">Pausar</string>
+    <string name="action_verify">Verificar dados</string>
+    <string name="action_reannounce">Reanunciar</string>
+    <string name="action_remove">Remover</string>
+    <string name="action_remove_with_data">Remover e apagar dados</string>
+    <string name="action_failed">Falha em “%1$s”. %2$s</string>
+    <string name="reannounce_sent">Pedido de reanúncio enviado.</string>
+    <plurals name="remove_title">
+        <item quantity="one">Remover o torrent?</item>
+        <item quantity="other">Remover %1$d torrents?</item>
+    </plurals>
+    <string name="remove_keep_data_text">Os arquivos baixados serão mantidos no disco.</string>
+    <string name="remove_delete_data_text">Os arquivos baixados também serão apagados do disco. Isso não pode ser desfeito.</string>
+    <string name="remove_delete_data">Apagar também os dados</string>
+    <string name="remove_and_delete">Remover e apagar</string>
 </resources>

@@ -5,6 +5,7 @@ import io.github.pedrohmartini.trremote.data.PasswordCipher
 import io.github.pedrohmartini.trremote.data.ProfileRepository
 import io.github.pedrohmartini.trremote.data.ProfilesSerializer
 import io.github.pedrohmartini.trremote.data.ServerProfile
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -23,6 +26,8 @@ import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +40,8 @@ class TorrentListViewModelTest {
     private val scope = CoroutineScope(Dispatchers.IO + Job())
     private val server = MockWebServer()
     private val broken = AtomicBoolean(false)
+    private val refuseActions = AtomicBoolean(false)
+    private val actions = CopyOnWriteArrayList<String>()
 
     private val repository by lazy {
         val store = DataStoreFactory.create(ProfilesSerializer, scope = scope) {
@@ -48,12 +55,20 @@ class TorrentListViewModelTest {
 
     @Before
     fun start() {
+        // No teste não existe a thread de tela do Android, usada pelo viewModelScope.
+        Dispatchers.setMain(Dispatchers.Unconfined)
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (broken.get()) return MockResponse(code = 500)
+                val body = request.body!!.utf8()
+                if ("session-stats" !in body && "torrent-get" !in body) {
+                    actions += body
+                    if (refuseActions.get()) return MockResponse(code = 403)
+                }
                 val arguments =
-                    if ("session-stats" in request.body!!.utf8()) """{"downloadSpeed":42}"""
-                    else """{"torrents":[{"id":7,"name":"x"}]}"""
+                    if ("session-stats" in body) """{"downloadSpeed":42}"""
+                    else """{"torrents":[{"id":7,"name":"x","hashString":"aa"},
+                        {"id":8,"name":"y","hashString":"bb","status":4}]}"""
                 return MockResponse(body = """{"result":"success","arguments":$arguments}""")
             }
         }
@@ -64,6 +79,7 @@ class TorrentListViewModelTest {
     fun stop() {
         scope.cancel()
         server.close()
+        Dispatchers.resetMain()
     }
 
     private fun profile(id: String, port: Int = server.port) =
@@ -79,7 +95,7 @@ class TorrentListViewModelTest {
         val polling = launch(Dispatchers.IO) { viewModel.poll() }
 
         val loaded = viewModel.await { it.torrents != null }
-        assertEquals(7, loaded.torrents!!.single().id)
+        assertEquals(listOf(7, 8), loaded.torrents!!.map { it.id })
         assertEquals(42L, loaded.stats!!.downloadSpeed)
 
         broken.set(true)
@@ -109,6 +125,50 @@ class TorrentListViewModelTest {
 
         val other = viewModel.await { it.active?.id == "b" && it.error != null }
         assertEquals(null, other.torrents)
+        polling.cancelAndJoin()
+    }
+
+    @Test
+    fun `acao vai para os selecionados, inclusive fora do filtro`() = runBlocking {
+        repository.save(profile("a"), "")
+        val viewModel = TorrentListViewModel(repository, refreshMillis = 50)
+        val polling = launch(Dispatchers.IO) { viewModel.poll() }
+        viewModel.await { it.torrents != null }
+
+        viewModel.toggleSelection("aa")
+        viewModel.setFilter(TorrentFilter.DOWNLOADING)
+        assertEquals(listOf("aa", "bb"), viewModel.state.value.visible.map { it.hashString })
+        viewModel.selectAll()
+        viewModel.perform(TorrentAction.REMOVE_WITH_DATA)
+
+        assertEquals(emptySet<String>(), viewModel.state.value.selected)
+        withTimeout(5_000) { while (actions.isEmpty()) delay(10) }
+        val sent = actions.single()
+        assertTrue(sent, "\"torrent-remove\"" in sent)
+        assertTrue(sent, "\"delete-local-data\":true" in sent)
+        assertTrue(sent, "\"aa\"" in sent && "\"bb\"" in sent)
+        assertNull(viewModel.state.value.notice)
+        polling.cancelAndJoin()
+    }
+
+    @Test
+    fun `acao recusada vira aviso e a selecao some com o torrent`() = runBlocking {
+        repository.save(profile("a"), "")
+        val viewModel = TorrentListViewModel(repository, refreshMillis = 50)
+        val polling = launch(Dispatchers.IO) { viewModel.poll() }
+        viewModel.await { it.torrents != null }
+
+        // Um hash que o servidor não lista (removido por outro cliente) é descartado.
+        viewModel.toggleSelection("sumiu")
+        viewModel.await { it.selected.isEmpty() }
+
+        refuseActions.set(true)
+        viewModel.toggleSelection("aa")
+        viewModel.perform(TorrentAction.STOP)
+
+        val failed = viewModel.await { it.notice != null }
+        assertEquals(TorrentAction.STOP, failed.notice!!.action)
+        assertNotNull(failed.notice!!.error)
         polling.cancelAndJoin()
     }
 }

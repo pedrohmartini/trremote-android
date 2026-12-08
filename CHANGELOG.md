@@ -14,3 +14,5 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
   senhas cifradas com o Android Keystore; HTTP sem TLS permitido.
 - Lista de torrents como tela inicial: progresso, status, velocidades e tempo restante; filtros por
   status, busca, ordenação, troca de servidor e atualização a cada 3 s com a tela visível.
+- Ações nos torrents: toque longo seleciona um ou vários; iniciar, iniciar agora, pausar, verificar
+  dados, reanunciar e remover (com confirmação e opção de apagar os dados).
