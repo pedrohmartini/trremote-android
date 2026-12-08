@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import io.github.pedrohmartini.trremote.ui.HelloScreen
+import io.github.pedrohmartini.trremote.ui.TrRemoteNavHost
 import io.github.pedrohmartini.trremote.ui.theme.TrRemoteTheme
 
 class MainActivity : ComponentActivity() {
@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TrRemoteTheme {
-                HelloScreen()
+                TrRemoteNavHost((application as TrRemoteApp).profiles)
             }
         }
     }

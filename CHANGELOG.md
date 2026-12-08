@@ -10,3 +10,5 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
   e ícone provisório.
 - Cliente RPC do Transmission (ainda sem interface): sessão, lista de torrents, ações e adição
   por link ou arquivo `.torrent`, com testes.
+- Perfis de servidor: lista, cadastro e edição, escolha do servidor ativo e teste de conexão;
+  senhas cifradas com o Android Keystore; HTTP sem TLS permitido.

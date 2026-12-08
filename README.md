@@ -7,8 +7,8 @@ Jetpack Compose.
 > **Projeto não oficial.** O TrRemote não tem ligação com o projeto Transmission.
 > "Transmission" é usado aqui só para dizer com qual servidor ele conversa.
 
-**Em desenvolvimento:** por enquanto o app só abre uma tela inicial. O que vem a seguir está no
-[PLANO.md](PLANO.md).
+**Em desenvolvimento:** por enquanto o app cadastra servidores e testa a conexão; a lista de torrents
+ainda não existe. O que vem a seguir está no [PLANO.md](PLANO.md).
 
 Requer Android 8 ou mais novo.
 

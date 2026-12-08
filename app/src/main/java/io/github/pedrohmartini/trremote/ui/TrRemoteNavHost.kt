@@ -1,0 +1,55 @@
+package io.github.pedrohmartini.trremote.ui
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import io.github.pedrohmartini.trremote.data.ProfileRepository
+import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditScreen
+import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditViewModel
+import io.github.pedrohmartini.trremote.ui.profiles.ProfilesScreen
+import io.github.pedrohmartini.trremote.ui.profiles.ProfilesViewModel
+import kotlinx.serialization.Serializable
+
+// Cada tela tem uma "rota"; os parâmetros viajam dentro dela.
+@Serializable
+private data object ProfilesRoute
+
+/** [id] nulo = perfil novo. */
+@Serializable
+private data class ProfileEditRoute(val id: String? = null)
+
+@Composable
+fun TrRemoteNavHost(profiles: ProfileRepository) {
+    val navController = rememberNavController()
+    NavHost(navController, startDestination = ProfilesRoute) {
+        composable<ProfilesRoute> {
+            ProfilesScreen(
+                viewModel = viewModel(
+                    factory = viewModelFactory { initializer { ProfilesViewModel(profiles) } },
+                ),
+                // dropUnlessResumed ignora um segundo toque durante a troca de tela.
+                onAdd = dropUnlessResumed { navController.navigate(ProfileEditRoute()) },
+                onEdit = { id ->
+                    navController.navigate(ProfileEditRoute(id)) { launchSingleTop = true }
+                },
+            )
+        }
+        composable<ProfileEditRoute> { entry ->
+            val id = entry.toRoute<ProfileEditRoute>().id
+            ProfileEditScreen(
+                viewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer { ProfileEditViewModel(profiles, id) }
+                    },
+                ),
+                onClose = dropUnlessResumed { navController.popBackStack() },
+            )
+        }
+    }
+}

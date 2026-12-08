@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TrRemote</string>
-    <string name="hello">Olá</string>
+
+    <string name="back">Voltar</string>
+    <string name="save">Salvar</string>
+    <string name="delete">Excluir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="show">Mostrar</string>
+    <string name="hide">Ocultar</string>
+
+    <string name="servers">Servidores</string>
+    <string name="add_server">Adicionar servidor</string>
+    <string name="new_server">Novo servidor</string>
+    <string name="edit_server">Editar servidor</string>
+    <string name="edit_named">Editar %1$s</string>
+    <string name="no_servers">Nenhum servidor cadastrado.\nToque em “Adicionar servidor”.</string>
+    <string name="delete_server_title">Excluir servidor?</string>
+    <string name="delete_server_text">“%1$s” será removido deste celular. Nada muda no servidor.</string>
+
+    <string name="field_name">Nome</string>
+    <string name="field_host">Endereço (IP ou nome)</string>
+    <string name="field_port">Porta</string>
+    <string name="field_path">Caminho da RPC</string>
+    <string name="field_https">Usar HTTPS</string>
+    <string name="field_username">Usuário</string>
+    <string name="field_password">Senha</string>
+    <string name="field_timeout">Tempo limite (segundos)</string>
+
+    <string name="error_name">Dê um nome ao servidor</string>
+    <string name="error_host">Informe só o IP ou nome, sem http:// nem porta</string>
+    <string name="error_port">Porta de 1 a 65535</string>
+    <string name="error_timeout">De 1 a 300 segundos</string>
+
+    <string name="test_connection">Testar conexão</string>
+    <string name="test_success">Conectado: Transmission %1$s (RPC %2$d)</string>
 </resources>

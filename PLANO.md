@@ -41,16 +41,17 @@ testar antes de seguir.
 
 ## Fase 3 — Perfis de servidor
 
-- [ ] Modelo de perfil igual ao desktop: nome, host, porta (9091), caminho
+- [x] Modelo de perfil igual ao desktop: nome, host, porta (9091), caminho
       (`/transmission/rpc`), HTTPS, usuário, senha, timeout (30 s).
-- [ ] DataStore para os perfis; senha cifrada com Keystore.
-- [ ] Telas: lista de perfis, criar/editar, botão **Testar conexão** (faz `session-get` e mostra a
+- [x] DataStore para os perfis; senha cifrada com Keystore.
+- [x] Telas: lista de perfis, criar/editar, botão **Testar conexão** (faz `session-get` e mostra a
       versão do Transmission), escolher o perfil ativo.
-- [ ] Permissão `INTERNET` no manifesto e HTTP liberado no `network_security_config`.
-- [ ] Permissão de rede local: com `targetSdk 37`, o Android 17+ exige `ACCESS_LOCAL_NETWORK`
+- [x] Permissão `INTERNET` no manifesto e HTTP liberado no `network_security_config`.
+- [x] Permissão de rede local: com `targetSdk 37`, o Android 17+ exige `ACCESS_LOCAL_NETWORK`
       (pedida em tempo de execução) para acessar servidores da rede de casa.
 - Perfis esperados: Raspberry, PC (casa), PC via VPN.
 - **Pronto quando:** o teste de conexão funciona com os dois servidores de casa e com o PC pela VPN.
+  - Testado: PC (casa). **Pendente:** Raspberry e PC pela VPN.
 
 ## Fase 4 — Lista de torrents
 
