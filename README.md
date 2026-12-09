@@ -7,7 +7,7 @@ Jetpack Compose.
 > **Projeto não oficial.** O TrRemote não tem ligação com o projeto Transmission.
 > "Transmission" é usado aqui só para dizer com qual servidor ele conversa.
 
-**Em desenvolvimento:** o app cadastra servidores, acompanha a lista de torrents (com filtros, busca
+**Primeira versão (0.1.0):** o app cadastra servidores, acompanha a lista de torrents (com filtros, busca
 e ordenação), mostra os detalhes (geral, arquivos e trackers), age sobre um ou vários deles
 (iniciar, pausar, verificar, remover) e adiciona torrents por link magnet, URL ou arquivo
 `.torrent`, inclusive abertos por outros apps. O que vem a seguir está no [PLANO.md](PLANO.md).
@@ -24,7 +24,12 @@ serve (`org.gradle.java.home` em `~/.gradle/gradle.properties`).
 ./gradlew assembleDebug    # gera o APK de depuração
 ./gradlew installDebug     # instala no celular conectado
 ./gradlew test             # testes de unidade
+./gradlew assembleRelease  # APK otimizado (R8), para uso no dia a dia
 ```
+
+O APK de *release* só sai assinado se existir `~/Chaves/trremote-android/keystore.properties`, com
+`storeFile` (nome do `.jks` na mesma pasta), `keyAlias` e `password`. A versão de depuração usa um
+ID próprio (`.debug`) e pode ficar instalada junto com a de release.
 
 ## Licença
 

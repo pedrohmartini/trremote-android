@@ -88,6 +88,7 @@ data class TorrentListActions(
     val onNoticeShown: () -> Unit = {},
     val onAdd: () -> Unit = {},
     val onOpen: (String) -> Unit = {},
+    val onAbout: () -> Unit = {},
 )
 
 @Composable
@@ -95,6 +96,7 @@ fun TorrentListScreen(
     viewModel: TorrentListViewModel,
     onManageServers: () -> Unit,
     onOpenTorrent: (String) -> Unit,
+    onAbout: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -120,6 +122,7 @@ fun TorrentListScreen(
             onSelectServer = viewModel::setActiveProfile,
             onManageServers = onManageServers,
             onOpen = onOpenTorrent,
+            onAbout = onAbout,
             onToggleSelection = viewModel::toggleSelection,
             onSelectAll = viewModel::selectAll,
             onClearSelection = viewModel::clearSelection,
@@ -187,14 +190,17 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
                                 stringResource(R.string.close_search),
                             )
                         }
-                    } else if (state.active != null) {
-                        IconButton(onClick = { searching = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_search),
-                                stringResource(R.string.search),
-                            )
+                    } else {
+                        if (state.active != null) {
+                            IconButton(onClick = { searching = true }) {
+                                Icon(
+                                    painterResource(R.drawable.ic_search),
+                                    stringResource(R.string.search),
+                                )
+                            }
+                            SortButton(state.order, actions.onSort)
                         }
-                        SortButton(state.order, actions.onSort)
+                        MoreButton(actions.onAbout)
                     }
                 },
             )
@@ -404,6 +410,24 @@ private fun SortButton(order: SortOrder, onSort: (SortKey) -> Unit) {
                 },
             )
         }
+    }
+}
+
+/** Menu "⋮" com o que não pertence a um servidor específico. */
+@Composable
+private fun MoreButton(onAbout: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    IconButton(onClick = { open = true }) {
+        Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more_options))
+    }
+    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.about)) },
+            onClick = {
+                open = false
+                onAbout()
+            },
+        )
     }
 }
 

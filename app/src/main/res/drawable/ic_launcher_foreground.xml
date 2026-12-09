@@ -1,20 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Desenho do TrRemote desktop (grade de 128). A janela de 168 reduz o desenho para ele caber
+     na área que nunca é recortada. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="128"
-    android:viewportHeight="128">
-    <!-- Mesmo desenho do TrRemote desktop, reduzido para caber na área segura. -->
+    android:viewportWidth="168"
+    android:viewportHeight="168">
     <group
-        android:pivotX="64"
-        android:pivotY="64"
-        android:scaleX="0.75"
-        android:scaleY="0.75">
+        android:translateX="20"
+        android:translateY="20">
+        <!-- Linha de base -->
+        <path
+            android:fillAlpha="0.25"
+            android:fillColor="#FFFFFF"
+            android:pathData="M23,92h82a3,3 0,0 1,0 6h-82a3,3 0,0 1,0 -6z" />
+        <!-- Seta de download -->
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M42,32v40h-14l20,22 20,-22H54V32z" />
+            android:pathData="M48,28v40h-14l20,22 20,-22H60V28z" />
+        <!-- Seta de upload -->
         <path
             android:fillColor="#8FF0A4"
-            android:pathData="M80,96V56h-12l20,-22 20,22H94v40z" />
+            android:pathData="M80,82V54h-12l16,-20 16,20H88v28z" />
     </group>
 </vector>

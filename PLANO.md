@@ -92,12 +92,14 @@ testar antes de seguir.
 
 ## Fase 8 — Versão 0.1.0
 
-- [ ] Ícone definitivo; tela "Sobre" (versão, licença, link do repositório).
-- [ ] Chave de assinatura de release (`.jks` fora do git, com **backup** — sem ela, atualizar
+- [x] Ícone definitivo; tela "Sobre" (versão, licença, link do repositório).
+- [x] Chave de assinatura de release (`.jks` fora do git, com **backup** — sem ela, atualizar
       exige desinstalar); `./gradlew assembleRelease` com R8.
-- [ ] `versionName` SemVer `0.MINOR.PATCH` e `versionCode` crescente; entrada no `CHANGELOG.md`;
+      Chave em `~/Chaves/trremote-android/`. **Pendente:** backup.
+- [x] `versionName` SemVer `0.MINOR.PATCH` e `versionCode` crescente; entrada no `CHANGELOG.md`;
       propor a versão e pedir confirmação antes de criar a tag.
 - [ ] Instalar o APK de release no Poco e usar por alguns dias.
+      Instalado e funcionando em 2026-12-08; falta o período de uso.
 
 ## Depois (uma função por vez)
 

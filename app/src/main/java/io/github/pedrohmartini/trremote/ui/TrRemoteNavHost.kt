@@ -30,6 +30,9 @@ private data class TorrentRoute(val hash: String)
 @Serializable
 private data object ProfilesRoute
 
+@Serializable
+private data object AboutRoute
+
 /** [id] nulo = perfil novo. */
 @Serializable
 private data class ProfileEditRoute(val id: String? = null)
@@ -44,6 +47,7 @@ fun TrRemoteNavHost(profiles: ProfileRepository) {
                     factory = viewModelFactory { initializer { TorrentListViewModel(profiles) } },
                 ),
                 onManageServers = dropUnlessResumed { navController.navigate(ProfilesRoute) },
+                onAbout = dropUnlessResumed { navController.navigate(AboutRoute) },
                 onOpenTorrent = { hash ->
                     navController.navigate(TorrentRoute(hash)) { launchSingleTop = true }
                 },
@@ -59,6 +63,9 @@ fun TrRemoteNavHost(profiles: ProfileRepository) {
                 ),
                 onBack = dropUnlessResumed { navController.popBackStack() },
             )
+        }
+        composable<AboutRoute> {
+            AboutScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
         composable<ProfilesRoute> {
             ProfilesScreen(

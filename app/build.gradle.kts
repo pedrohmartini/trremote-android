@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,8 +21,29 @@ android {
         versionName = "0.1.0"
     }
 
+    // Chave de assinatura do release: fica fora do repositório. Sem o arquivo, o release
+    // é gerado sem assinatura (e o Android não instala).
+    val keystoreDir = File(System.getProperty("user.home"), "Chaves/trremote-android")
+    val keystoreFile = File(keystoreDir, "keystore.properties")
+    val releaseSigning = if (keystoreFile.exists()) {
+        val properties = Properties().apply { keystoreFile.inputStream().use { load(it) } }
+        signingConfigs.create("release") {
+            storeFile = File(keystoreDir, properties.getProperty("storeFile"))
+            storePassword = properties.getProperty("password")
+            keyAlias = properties.getProperty("keyAlias")
+            keyPassword = properties.getProperty("password")
+        }
+    } else {
+        null
+    }
+
     buildTypes {
+        debug {
+            // ID próprio: o app de depuração não substitui o release instalado no celular.
+            applicationIdSuffix = ".debug"
+        }
         release {
+            signingConfig = releaseSigning
             // R8 remove código não usado e reduz o APK.
             isMinifyEnabled = true
             isShrinkResources = true

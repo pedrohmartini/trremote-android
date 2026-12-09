@@ -150,4 +150,13 @@
     <string name="error_file">Não foi possível ler: o arquivo não parece ser um .torrent.</string>
     <string name="torrent_added">Torrent adicionado em %1$s</string>
     <string name="torrent_duplicate">%1$s já tinha esse torrent</string>
+
+    <string name="more_options">Mais opções</string>
+    <string name="about">Sobre</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_description">Controle remoto para servidores Transmission.</string>
+    <string name="about_unofficial">Projeto não oficial, sem ligação com o Transmission. O nome “Transmission” é usado só para indicar com qual servidor o app conversa.</string>
+    <string name="about_license">Software livre sob a licença GPL, versão 2 ou posterior (GPL-2.0-or-later). Sem nenhuma garantia.</string>
+    <string name="about_source">Código-fonte no GitHub</string>
+    <string name="about_source_url" translatable="false">https://github.com/pedrohmartini/trremote-android</string>
 </resources>

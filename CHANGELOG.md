@@ -4,10 +4,12 @@ Versionamento [SemVer](https://semver.org/lang/pt-BR/) com `0.`: **MINOR** para 
 nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app/build.gradle.kts`
 (`versionName`, com `versionCode` sempre crescente).
 
-## [Não lançado]
+## [0.1.0] - 2026-12-08
 
-- Esqueleto do app: tela inicial com Material You, tema claro/escuro do sistema, somente retrato
-  e ícone provisório.
+Primeira versão.
+
+- Material You, tema claro/escuro do sistema, somente retrato, ícone igual ao do desktop e tela
+  "Sobre".
 - Cliente RPC do Transmission (ainda sem interface): sessão, lista de torrents, ações e adição
   por link ou arquivo `.torrent`, com testes.
 - Perfis de servidor: lista, cadastro e edição, escolha do servidor ativo e teste de conexão;
