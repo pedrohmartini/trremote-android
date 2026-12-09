@@ -42,6 +42,7 @@ class TorrentListViewModelTest {
     private val broken = AtomicBoolean(false)
     private val refuseActions = AtomicBoolean(false)
     private val actions = CopyOnWriteArrayList<String>()
+    private val turtle = AtomicBoolean(false)
 
     private val repository by lazy {
         val store = DataStoreFactory.create(ProfilesSerializer, scope = scope) {
@@ -61,12 +62,15 @@ class TorrentListViewModelTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (broken.get()) return MockResponse(code = 500)
                 val body = request.body!!.utf8()
-                if ("session-stats" !in body && "torrent-get" !in body) {
+                if (listOf("session-stats", "session-get", "torrent-get").none { it in body }) {
                     actions += body
                     if (refuseActions.get()) return MockResponse(code = 403)
+                    if ("session-set" in body) turtle.set("\"alt-speed-enabled\":true" in body)
                 }
                 val arguments =
                     if ("session-stats" in body) """{"downloadSpeed":42}"""
+                    else if ("session-get" in body)
+                        """{"alt-speed-enabled":${turtle.get()},"alt-speed-down":50}"""
                     else """{"torrents":[{"id":7,"name":"x","hashString":"aa"},
                         {"id":8,"name":"y","hashString":"bb","status":4}]}"""
                 return MockResponse(body = """{"result":"success","arguments":$arguments}""")
@@ -169,6 +173,29 @@ class TorrentListViewModelTest {
         val failed = viewModel.await { it.notice != null }
         assertEquals(TorrentAction.STOP, failed.notice!!.action)
         assertNotNull(failed.notice!!.error)
+        polling.cancelAndJoin()
+    }
+
+    @Test
+    fun `modo tartaruga liga, desliga e avisa quando recusado`() = runBlocking {
+        repository.save(profile("a"), "")
+        val viewModel = TorrentListViewModel(repository, refreshMillis = 50)
+        val polling = launch(Dispatchers.IO) { viewModel.poll() }
+        assertEquals(false, viewModel.await { it.session != null }.session!!.altSpeedEnabled)
+
+        viewModel.toggleTurtle()
+        val on = viewModel.await { it.turtleNotice != null }
+        assertNull(on.turtleNotice!!.error)
+        assertEquals(true, on.session!!.altSpeedEnabled)
+        assertEquals(50L, on.turtleNotice!!.session.altSpeedDown)
+        assertTrue("\"alt-speed-enabled\":true" in actions.single())
+
+        viewModel.turtleNoticeShown()
+        refuseActions.set(true)
+        viewModel.toggleTurtle()
+        val refused = viewModel.await { it.turtleNotice != null }
+        assertNotNull(refused.turtleNotice!!.error)
+        assertEquals(true, refused.session!!.altSpeedEnabled)
         polling.cancelAndJoin()
     }
 }

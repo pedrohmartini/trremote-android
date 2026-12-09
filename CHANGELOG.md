@@ -4,6 +4,10 @@ Versionamento [SemVer](https://semver.org/lang/pt-BR/) com `0.`: **MINOR** para 
 nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app/build.gradle.kts`
 (`versionName`, com `versionCode` sempre crescente).
 
+## [Não lançado]
+
+- Modo tartaruga: botão na barra de cima liga e desliga os limites alternativos do servidor.
+
 ## [0.1.0] - 2026-12-08
 
 Primeira versão.

@@ -59,6 +59,11 @@ class RpcClient(
 
     suspend fun sessionStats(): SessionStats = decode(call("session-stats"))
 
+    /** Liga ou desliga o "modo tartaruga" (limites alternativos de velocidade). */
+    suspend fun setAltSpeed(enabled: Boolean) {
+        call("session-set", buildJsonObject { put("alt-speed-enabled", enabled) })
+    }
+
     /** [hashes] nulo pede todos os torrents. */
     suspend fun torrentGet(
         hashes: List<String>? = null,

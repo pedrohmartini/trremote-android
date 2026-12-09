@@ -159,4 +159,9 @@
     <string name="about_license">Software livre sob a licença GPL, versão 2 ou posterior (GPL-2.0-or-later). Sem nenhuma garantia.</string>
     <string name="about_source">Código-fonte no GitHub</string>
     <string name="about_source_url" translatable="false">https://github.com/pedrohmartini/trremote-android</string>
+
+    <string name="turtle_mode">Modo tartaruga</string>
+    <string name="turtle_on">Modo tartaruga ligado: ↓ %1$s   ↑ %2$s</string>
+    <string name="turtle_off">Modo tartaruga desligado</string>
+    <string name="turtle_failed">Não foi possível mudar o modo tartaruga: %1$s</string>
 </resources>

@@ -103,7 +103,9 @@ testar antes de seguir.
 
 ## Depois (uma função por vez)
 
-Limites de velocidade e modo tartaruga · prioridade e seleção de arquivos (também ao adicionar,
+- [x] Modo tartaruga (ligar e desligar).
+
+Limites de velocidade · prioridade e seleção de arquivos (também ao adicionar,
 lendo o `.torrent`) · mover dados de pasta · renomear · fila (mover para cima/baixo) ·
 editar trackers · peers · preferências do servidor · estatísticas · filtros por tracker e por pasta ·
 gráfico de velocidade · troca automática de perfil (Wi-Fi de casa × VPN) · inglês · tablet/paisagem ·

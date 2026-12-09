@@ -89,6 +89,8 @@ data class TorrentListActions(
     val onAdd: () -> Unit = {},
     val onOpen: (String) -> Unit = {},
     val onAbout: () -> Unit = {},
+    val onToggleTurtle: () -> Unit = {},
+    val onTurtleNoticeShown: () -> Unit = {},
 )
 
 @Composable
@@ -123,6 +125,8 @@ fun TorrentListScreen(
             onManageServers = onManageServers,
             onOpen = onOpenTorrent,
             onAbout = onAbout,
+            onToggleTurtle = viewModel::toggleTurtle,
+            onTurtleNoticeShown = viewModel::turtleNoticeShown,
             onToggleSelection = viewModel::toggleSelection,
             onSelectAll = viewModel::selectAll,
             onClearSelection = viewModel::clearSelection,
@@ -164,6 +168,7 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
     }
 
     val snackbar = rememberNoticeSnackbar(state.notice, actions.onNoticeShown)
+    TurtleSnackbar(state.turtleNotice, snackbar, actions.onTurtleNoticeShown)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -191,6 +196,9 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
                             )
                         }
                     } else {
+                        state.session?.let {
+                            TurtleButton(it.altSpeedEnabled, actions.onToggleTurtle)
+                        }
                         if (state.active != null) {
                             IconButton(onClick = { searching = true }) {
                                 Icon(

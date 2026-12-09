@@ -9,6 +9,10 @@ data class Session(
     val version: String = "",
     @SerialName("rpc-version") val rpcVersion: Int = 0,
     @SerialName("download-dir") val downloadDir: String = "",
+    /** "Modo tartaruga": o servidor usa os limites alternativos, abaixo (em kB/s). */
+    @SerialName("alt-speed-enabled") val altSpeedEnabled: Boolean = false,
+    @SerialName("alt-speed-down") val altSpeedDown: Long = 0,
+    @SerialName("alt-speed-up") val altSpeedUp: Long = 0,
 )
 
 /** Velocidades totais do servidor (`session-stats`), em bytes por segundo. */
