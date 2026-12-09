@@ -63,7 +63,12 @@ fun TorrentDetailScreen(viewModel: TorrentDetailViewModel, onBack: () -> Unit) {
     )
 }
 
-private val TABS = listOf(R.string.tab_general, R.string.tab_files, R.string.tab_trackers)
+private val TABS = listOf(
+    R.string.tab_general,
+    R.string.tab_files,
+    R.string.tab_peers,
+    R.string.tab_trackers,
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,6 +169,7 @@ fun TorrentDetailContent(
                 when (page) {
                     0 -> GeneralTab(torrent)
                     1 -> FilesTab(torrent)
+                    2 -> PeersTab(torrent)
                     else -> TrackersTab(torrent)
                 }
             }

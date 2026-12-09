@@ -7,6 +7,10 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
 ## [Não lançado]
 
 - Modo tartaruga: botão na barra de cima liga e desliga os limites alternativos do servidor.
+- Preferências do servidor (menu ⋮): limites de velocidade e horário do modo tartaruga, semeadura,
+  pastas, rede (com teste de porta e lista de bloqueio) e filas.
+- Estatísticas do servidor (menu ⋮): desta sessão e totais.
+- Detalhes do torrent: aba Peers.
 
 ## [0.1.0] - 2026-12-08
 

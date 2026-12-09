@@ -249,7 +249,7 @@ fun TrackersTab(torrent: Torrent) {
 }
 
 @Composable
-private fun Detail(text: String) {
+internal fun Detail(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,
@@ -258,7 +258,7 @@ private fun Detail(text: String) {
 }
 
 @Composable
-private fun Empty(@StringRes text: Int) {
+internal fun Empty(@StringRes text: Int) {
     Text(
         stringResource(text),
         Modifier

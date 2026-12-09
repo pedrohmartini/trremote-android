@@ -164,4 +164,101 @@
     <string name="turtle_on">Modo tartaruga ligado: ↓ %1$s   ↑ %2$s</string>
     <string name="turtle_off">Modo tartaruga desligado</string>
     <string name="turtle_failed">Não foi possível mudar o modo tartaruga: %1$s</string>
+
+    <string name="tab_peers">Peers</string>
+    <string name="no_peers">Nenhum peer conectado.</string>
+    <string name="peer_flags">Sinais: %1$s</string>
+    <string name="peer_encrypted">criptografado</string>
+
+    <string name="statistics">Estatísticas</string>
+    <string name="stats_version">Versão do Transmission</string>
+    <string name="stats_torrents">Torrents</string>
+    <string name="stats_active">Ativos</string>
+    <string name="stats_paused">Pausados</string>
+    <string name="stats_current">Esta sessão</string>
+    <string name="stats_cumulative">Total</string>
+    <string name="stats_files_added">Arquivos adicionados</string>
+    <string name="stats_time_active">Tempo ativo</string>
+    <string name="stats_sessions">Sessões</string>
+
+    <string name="server_prefs">Preferências do servidor</string>
+    <string name="prefs_saved">Preferências do servidor salvas</string>
+    <string name="prefs_save_failed">Não foi possível salvar: %1$s</string>
+    <string name="discard_title">Descartar as alterações?</string>
+    <string name="discard">Descartar</string>
+    <string name="ok">OK</string>
+    <string name="invalid_number">Número inválido</string>
+    <string name="number_range">Use um número de %1$d a %2$d</string>
+    <string name="prefs_speed">Velocidade</string>
+    <string name="prefs_network">Rede</string>
+    <string name="prefs_queues">Filas</string>
+    <string name="prefs_limits">Limites</string>
+    <string name="prefs_seeding">Semeadura</string>
+    <string name="prefs_folders">Pastas</string>
+    <string name="prefs_behavior">Comportamento</string>
+    <string name="prefs_on_done">Ao concluir</string>
+    <string name="prefs_port">Porta</string>
+    <string name="prefs_protocol">Protocolo</string>
+    <string name="prefs_blocklist">Lista de bloqueio</string>
+    <string name="pref_limit_down">Limitar download</string>
+    <string name="pref_limit_down_value">Limite de download (kB/s)</string>
+    <string name="pref_limit_up">Limitar upload</string>
+    <string name="pref_limit_up_value">Limite de upload (kB/s)</string>
+    <string name="pref_alt_enabled">Ativo agora</string>
+    <string name="pref_alt_down">Download no modo tartaruga (kB/s)</string>
+    <string name="pref_alt_up">Upload no modo tartaruga (kB/s)</string>
+    <string name="pref_alt_schedule">Ativar automaticamente por horário</string>
+    <string name="pref_alt_begin">Início</string>
+    <string name="pref_alt_end">Fim</string>
+    <string name="pref_alt_days">Dias</string>
+    <string name="pref_ratio_enabled">Parar de semear ao atingir a proporção</string>
+    <string name="pref_idle_enabled">Parar de semear se ficar inativo</string>
+    <string name="pref_idle_minutes">Minutos inativo</string>
+    <string name="pref_download_dir">Pasta de download</string>
+    <string name="pref_incomplete_enabled">Usar pasta para downloads incompletos</string>
+    <string name="pref_incomplete_dir">Pasta de incompletos</string>
+    <string name="pref_start_added">Iniciar torrents adicionados</string>
+    <string name="pref_trash_original">Mandar o .torrent original para a lixeira</string>
+    <string name="pref_rename_partial">Adicionar “.part” a arquivos incompletos</string>
+    <string name="pref_cache">Cache (MiB)</string>
+    <string name="pref_script_enabled">Executar script ao concluir</string>
+    <string name="pref_script">Script</string>
+    <string name="pref_peer_port">Porta para peers</string>
+    <string name="pref_port_random">Porta aleatória ao iniciar</string>
+    <string name="pref_port_forwarding">Redirecionar porta (UPnP / NAT-PMP)</string>
+    <string name="pref_encryption">Criptografia</string>
+    <string name="encryption_required">Obrigatória</string>
+    <string name="encryption_preferred">Preferida</string>
+    <string name="encryption_tolerated">Tolerada</string>
+    <string name="pref_peers_global">Limite global de peers</string>
+    <string name="pref_peers_torrent">Limite de peers por torrent</string>
+    <string name="pref_pex">Troca de peers (PEX)</string>
+    <string name="pref_dht">Tabela de hash distribuída (DHT)</string>
+    <string name="pref_lpd">Descoberta de peers locais (LPD)</string>
+    <string name="pref_utp">µTP</string>
+    <string name="pref_blocklist_enabled">Usar lista de bloqueio</string>
+    <string name="pref_blocklist_url">URL da lista de bloqueio</string>
+    <string name="pref_download_queue">Limitar downloads simultâneos</string>
+    <string name="pref_download_queue_size">Downloads simultâneos</string>
+    <string name="pref_seed_queue">Limitar uploads simultâneos</string>
+    <string name="pref_seed_queue_size">Uploads simultâneos</string>
+    <string name="pref_stalled">Ignorar torrents parados na fila</string>
+    <string name="pref_stalled_minutes">Considerar parado após (minutos)</string>
+    <string name="port_test">Testar porta</string>
+    <string name="port_test_hint">Verifica se a porta salva está aberta para a internet.</string>
+    <string name="testing">Testando…</string>
+    <string name="port_open">A porta está aberta.</string>
+    <string name="port_closed">A porta está fechada.</string>
+    <string name="blocklist_update">Atualizar lista</string>
+    <string name="updating">Atualizando…</string>
+    <string name="blocklist_rules">Regras carregadas: %1$d</string>
+    <string-array name="week_days">
+        <item>Dom</item>
+        <item>Seg</item>
+        <item>Ter</item>
+        <item>Qua</item>
+        <item>Qui</item>
+        <item>Sex</item>
+        <item>Sáb</item>
+    </string-array>
 </resources>

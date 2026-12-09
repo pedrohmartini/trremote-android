@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.io.encoding.Base64
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -59,10 +60,25 @@ class RpcClient(
 
     suspend fun sessionStats(): SessionStats = decode(call("session-stats"))
 
-    /** Liga ou desliga o "modo tartaruga" (limites alternativos de velocidade). */
-    suspend fun setAltSpeed(enabled: Boolean) {
-        call("session-set", buildJsonObject { put("alt-speed-enabled", enabled) })
+    /** Todas as configurações do servidor, como vieram (para a tela de preferências). */
+    suspend fun sessionSettings(): JsonObject = call("session-get")
+
+    /** Muda só as configurações presentes em [changes]. */
+    suspend fun sessionSet(changes: JsonObject) {
+        if (changes.isNotEmpty()) call("session-set", changes)
     }
+
+    /** Liga ou desliga o "modo tartaruga" (limites alternativos de velocidade). */
+    suspend fun setAltSpeed(enabled: Boolean) =
+        sessionSet(buildJsonObject { put("alt-speed-enabled", enabled) })
+
+    /** O servidor consulta um serviço externo para saber se a porta de peers está aberta. */
+    suspend fun portTest(): Boolean =
+        decode<PortTest>(call("port-test")).isOpen
+
+    /** Baixa de novo a lista de bloqueio e devolve quantas regras ela tem. */
+    suspend fun blocklistUpdate(): Long =
+        decode<BlocklistUpdate>(call("blocklist-update")).size
 
     /** [hashes] nulo pede todos os torrents. */
     suspend fun torrentGet(
@@ -194,6 +210,12 @@ class RpcClient(
         val result: String,
         val arguments: JsonObject = JsonObject(emptyMap()),
     )
+
+    @Serializable
+    private data class PortTest(@SerialName("port-is-open") val isOpen: Boolean = false)
+
+    @Serializable
+    private data class BlocklistUpdate(@SerialName("blocklist-size") val size: Long = 0)
 
     @Serializable
     private data class TorrentList(val torrents: List<Torrent> = emptyList())

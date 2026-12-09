@@ -89,6 +89,8 @@ data class TorrentListActions(
     val onAdd: () -> Unit = {},
     val onOpen: (String) -> Unit = {},
     val onAbout: () -> Unit = {},
+    val onStats: () -> Unit = {},
+    val onServerPrefs: () -> Unit = {},
     val onToggleTurtle: () -> Unit = {},
     val onTurtleNoticeShown: () -> Unit = {},
 )
@@ -99,6 +101,8 @@ fun TorrentListScreen(
     onManageServers: () -> Unit,
     onOpenTorrent: (String) -> Unit,
     onAbout: () -> Unit,
+    onStats: () -> Unit,
+    onServerPrefs: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -125,6 +129,8 @@ fun TorrentListScreen(
             onManageServers = onManageServers,
             onOpen = onOpenTorrent,
             onAbout = onAbout,
+            onStats = onStats,
+            onServerPrefs = onServerPrefs,
             onToggleTurtle = viewModel::toggleTurtle,
             onTurtleNoticeShown = viewModel::turtleNoticeShown,
             onToggleSelection = viewModel::toggleSelection,
@@ -208,7 +214,7 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
                             }
                             SortButton(state.order, actions.onSort)
                         }
-                        MoreButton(actions.onAbout)
+                        MoreButton(state.active != null, actions)
                     }
                 },
             )
@@ -421,21 +427,28 @@ private fun SortButton(order: SortOrder, onSort: (SortKey) -> Unit) {
     }
 }
 
-/** Menu "⋮" com o que não pertence a um servidor específico. */
+/** Menu "⋮"; estatísticas e preferências precisam de um servidor. */
 @Composable
-private fun MoreButton(onAbout: () -> Unit) {
+private fun MoreButton(hasServer: Boolean, actions: TorrentListActions) {
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
         Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more_options))
     }
     DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.about)) },
-            onClick = {
-                open = false
-                onAbout()
-            },
-        )
+        val item = @Composable { label: Int, onClick: () -> Unit ->
+            DropdownMenuItem(
+                text = { Text(stringResource(label)) },
+                onClick = {
+                    open = false
+                    onClick()
+                },
+            )
+        }
+        if (hasServer) {
+            item(R.string.statistics, actions.onStats)
+            item(R.string.server_prefs, actions.onServerPrefs)
+        }
+        item(R.string.about, actions.onAbout)
     }
 }
 

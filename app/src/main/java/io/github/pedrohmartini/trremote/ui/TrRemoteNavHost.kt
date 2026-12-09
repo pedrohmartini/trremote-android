@@ -12,10 +12,14 @@ import androidx.navigation.toRoute
 import io.github.pedrohmartini.trremote.data.ProfileRepository
 import io.github.pedrohmartini.trremote.ui.details.TorrentDetailScreen
 import io.github.pedrohmartini.trremote.ui.details.TorrentDetailViewModel
+import io.github.pedrohmartini.trremote.ui.prefs.ServerPrefsScreen
+import io.github.pedrohmartini.trremote.ui.prefs.ServerPrefsViewModel
 import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditScreen
 import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditViewModel
 import io.github.pedrohmartini.trremote.ui.profiles.ProfilesScreen
 import io.github.pedrohmartini.trremote.ui.profiles.ProfilesViewModel
+import io.github.pedrohmartini.trremote.ui.stats.StatsScreen
+import io.github.pedrohmartini.trremote.ui.stats.StatsViewModel
 import io.github.pedrohmartini.trremote.ui.torrents.TorrentListScreen
 import io.github.pedrohmartini.trremote.ui.torrents.TorrentListViewModel
 import kotlinx.serialization.Serializable
@@ -33,6 +37,12 @@ private data object ProfilesRoute
 @Serializable
 private data object AboutRoute
 
+@Serializable
+private data object StatsRoute
+
+@Serializable
+private data object ServerPrefsRoute
+
 /** [id] nulo = perfil novo. */
 @Serializable
 private data class ProfileEditRoute(val id: String? = null)
@@ -48,6 +58,8 @@ fun TrRemoteNavHost(profiles: ProfileRepository) {
                 ),
                 onManageServers = dropUnlessResumed { navController.navigate(ProfilesRoute) },
                 onAbout = dropUnlessResumed { navController.navigate(AboutRoute) },
+                onStats = dropUnlessResumed { navController.navigate(StatsRoute) },
+                onServerPrefs = dropUnlessResumed { navController.navigate(ServerPrefsRoute) },
                 onOpenTorrent = { hash ->
                     navController.navigate(TorrentRoute(hash)) { launchSingleTop = true }
                 },
@@ -60,6 +72,22 @@ fun TrRemoteNavHost(profiles: ProfileRepository) {
                     factory = viewModelFactory {
                         initializer { TorrentDetailViewModel(profiles, hash) }
                     },
+                ),
+                onBack = dropUnlessResumed { navController.popBackStack() },
+            )
+        }
+        composable<StatsRoute> {
+            StatsScreen(
+                viewModel = viewModel(
+                    factory = viewModelFactory { initializer { StatsViewModel(profiles) } },
+                ),
+                onBack = dropUnlessResumed { navController.popBackStack() },
+            )
+        }
+        composable<ServerPrefsRoute> {
+            ServerPrefsScreen(
+                viewModel = viewModel(
+                    factory = viewModelFactory { initializer { ServerPrefsViewModel(profiles) } },
                 ),
                 onBack = dropUnlessResumed { navController.popBackStack() },
             )

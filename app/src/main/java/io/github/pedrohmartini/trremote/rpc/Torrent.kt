@@ -85,6 +85,7 @@ data class Torrent(
     /** Mesma ordem de [files]. */
     val fileStats: List<FileStat> = emptyList(),
     val trackerStats: List<Tracker> = emptyList(),
+    val peers: List<Peer> = emptyList(),
 ) {
     val hasError: Boolean get() = error != 0
 
@@ -102,7 +103,7 @@ data class Torrent(
             "uploadedEver", "downloadedEver", "doneDate", "activityDate", "downloadDir",
             "isFinished", "isPrivate", "comment", "creator", "dateCreated", "magnetLink",
             "haveValid", "haveUnchecked", "corruptEver", "pieceCount", "pieceSize", "files",
-            "fileStats", "trackerStats",
+            "fileStats", "trackerStats", "peers",
         )
     }
 }
@@ -138,4 +139,20 @@ data class Tracker(
     val seederCount: Int = -1,
     val leecherCount: Int = -1,
     val downloadCount: Int = -1,
+)
+
+/** Outro participante conectado ao torrent. */
+@Serializable
+data class Peer(
+    val address: String = "",
+    val port: Int = 0,
+    val clientName: String = "",
+    val progress: Double = 0.0,
+    /** Bytes por segundo que ele nos envia. */
+    val rateToClient: Long = 0,
+    /** Bytes por segundo que enviamos a ele. */
+    val rateToPeer: Long = 0,
+    val isEncrypted: Boolean = false,
+    /** Letras que resumem a situação, como no desktop. */
+    val flagStr: String = "",
 )

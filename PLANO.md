@@ -104,9 +104,12 @@ testar antes de seguir.
 ## Depois (uma função por vez)
 
 - [x] Modo tartaruga (ligar e desligar).
+- [x] Limites de velocidade e demais preferências do servidor.
+- [x] Estatísticas.
+- [x] Peers (aba nos detalhes, somente leitura).
 
-Limites de velocidade · prioridade e seleção de arquivos (também ao adicionar,
+prioridade e seleção de arquivos (também ao adicionar,
 lendo o `.torrent`) · mover dados de pasta · renomear · fila (mover para cima/baixo) ·
-editar trackers · peers · preferências do servidor · estatísticas · filtros por tracker e por pasta ·
+editar trackers · filtros por tracker e por pasta ·
 gráfico de velocidade · troca automática de perfil (Wi-Fi de casa × VPN) · inglês · tablet/paisagem ·
 publicar no GitHub (releases com APK).
