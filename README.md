@@ -28,6 +28,13 @@ serve (`org.gradle.java.home` em `~/.gradle/gradle.properties`).
 ./gradlew assembleRelease  # APK otimizado (R8), para uso no dia a dia
 ```
 
+Para gerar o APK de uma vez (testa, compila e copia para `dist/`):
+
+```sh
+./gerar-apk.sh              # só gera o APK
+./gerar-apk.sh --instalar   # gera e instala no celular conectado
+```
+
 O APK de *release* só sai assinado se existir `~/Chaves/trremote-android/keystore.properties`, com
 `storeFile` (nome do `.jks` na mesma pasta), `keyAlias` e `password`. A versão de depuração usa um
 ID próprio (`.debug`) e pode ficar instalada junto com a de release.

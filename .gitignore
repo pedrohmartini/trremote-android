@@ -15,3 +15,6 @@ keystore.properties
 
 # Claude Code (configurações locais)
 .claude/settings.local.json
+
+# APKs gerados pelo gerar-apk.sh
+dist/
