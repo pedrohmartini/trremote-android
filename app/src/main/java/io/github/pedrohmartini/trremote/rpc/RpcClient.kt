@@ -59,15 +59,15 @@ class RpcClient(
 
     suspend fun sessionStats(): SessionStats = decode(call("session-stats"))
 
-    /** [ids] nulo pede todos os torrents. */
+    /** [hashes] nulo pede todos os torrents. */
     suspend fun torrentGet(
-        ids: List<Int>? = null,
+        hashes: List<String>? = null,
         fields: List<String> = Torrent.LIST_FIELDS,
     ): List<Torrent> {
-        if (ids != null && ids.isEmpty()) return emptyList()
+        if (hashes != null && hashes.isEmpty()) return emptyList()
         val arguments = buildJsonObject {
             putJsonArray("fields") { fields.forEach { add(it) } }
-            if (ids != null) putJsonArray("ids") { ids.forEach { add(it) } }
+            if (hashes != null) putJsonArray("ids") { hashes.forEach { add(it) } }
         }
         return decode<TorrentList>(call("torrent-get", arguments)).torrents
     }

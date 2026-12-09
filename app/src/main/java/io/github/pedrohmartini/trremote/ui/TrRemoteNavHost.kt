@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.pedrohmartini.trremote.data.ProfileRepository
+import io.github.pedrohmartini.trremote.ui.details.TorrentDetailScreen
+import io.github.pedrohmartini.trremote.ui.details.TorrentDetailViewModel
 import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditScreen
 import io.github.pedrohmartini.trremote.ui.profiles.ProfileEditViewModel
 import io.github.pedrohmartini.trremote.ui.profiles.ProfilesScreen
@@ -21,6 +23,9 @@ import kotlinx.serialization.Serializable
 // Cada tela tem uma "rota"; os parâmetros viajam dentro dela.
 @Serializable
 private data object TorrentsRoute
+
+@Serializable
+private data class TorrentRoute(val hash: String)
 
 @Serializable
 private data object ProfilesRoute
@@ -39,6 +44,20 @@ fun TrRemoteNavHost(profiles: ProfileRepository) {
                     factory = viewModelFactory { initializer { TorrentListViewModel(profiles) } },
                 ),
                 onManageServers = dropUnlessResumed { navController.navigate(ProfilesRoute) },
+                onOpenTorrent = { hash ->
+                    navController.navigate(TorrentRoute(hash)) { launchSingleTop = true }
+                },
+            )
+        }
+        composable<TorrentRoute> { entry ->
+            val hash = entry.toRoute<TorrentRoute>().hash
+            TorrentDetailScreen(
+                viewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer { TorrentDetailViewModel(profiles, hash) }
+                    },
+                ),
+                onBack = dropUnlessResumed { navController.popBackStack() },
             )
         }
         composable<ProfilesRoute> {

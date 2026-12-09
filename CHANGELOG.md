@@ -19,3 +19,5 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
 - Adicionar torrent: botão **+** na lista, link magnet/URL ou arquivo `.torrent`, escolha do
   servidor e da pasta, opção de iniciar pausado; abre links `magnet:`, arquivos `.torrent` e
   "Compartilhar" vindos de outros apps.
+- Detalhes do torrent: abas Geral, Arquivos e Trackers (somente leitura), com as mesmas ações da
+  lista.

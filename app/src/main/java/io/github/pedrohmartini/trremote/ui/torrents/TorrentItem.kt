@@ -91,7 +91,7 @@ fun TorrentItem(torrent: Torrent, selected: Boolean, modifier: Modifier = Modifi
 
 /** Mesmos textos do desktop. */
 @Composable
-private fun statusText(torrent: Torrent): String = when {
+fun statusText(torrent: Torrent): String = when {
     torrent.hasError -> stringResource(R.string.status_error, torrent.errorString)
     torrent.status == TorrentStatus.CHECKING ->
         stringResource(R.string.status_checking_percent, formatPercent(torrent.recheckProgress))

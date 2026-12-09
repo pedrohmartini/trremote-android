@@ -16,14 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -37,10 +32,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -63,9 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -96,10 +87,15 @@ data class TorrentListActions(
     val onAction: (TorrentAction) -> Unit = {},
     val onNoticeShown: () -> Unit = {},
     val onAdd: () -> Unit = {},
+    val onOpen: (String) -> Unit = {},
 )
 
 @Composable
-fun TorrentListScreen(viewModel: TorrentListViewModel, onManageServers: () -> Unit) {
+fun TorrentListScreen(
+    viewModel: TorrentListViewModel,
+    onManageServers: () -> Unit,
+    onOpenTorrent: (String) -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -123,6 +119,7 @@ fun TorrentListScreen(viewModel: TorrentListViewModel, onManageServers: () -> Un
             onSort = viewModel::sortBy,
             onSelectServer = viewModel::setActiveProfile,
             onManageServers = onManageServers,
+            onOpen = onOpenTorrent,
             onToggleSelection = viewModel::toggleSelection,
             onSelectAll = viewModel::selectAll,
             onClearSelection = viewModel::clearSelection,
@@ -150,30 +147,20 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
 
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     if (confirmRemove && selecting) {
+        val count = state.selected.size
         RemoveDialog(
-            state = state,
+            count = count,
+            name = state.torrents?.takeIf { count == 1 }
+                ?.find { it.hashString in state.selected }?.name,
             onDismiss = { confirmRemove = false },
-            onConfirm = { deleteData ->
+            onConfirm = { action ->
                 confirmRemove = false
-                actions.onAction(
-                    if (deleteData) TorrentAction.REMOVE_WITH_DATA else TorrentAction.REMOVE,
-                )
+                actions.onAction(action)
             },
         )
     }
 
-    val snackbar = remember { SnackbarHostState() }
-    val notice = state.notice
-    val noticeText = notice?.let {
-        if (it.error == null) stringResource(R.string.reannounce_sent)
-        else stringResource(R.string.action_failed, stringResource(it.action.label), it.error)
-    }
-    LaunchedEffect(notice) {
-        if (noticeText != null) {
-            snackbar.showSnackbar(noticeText, withDismissAction = true)
-            actions.onNoticeShown()
-        }
-    }
+    val snackbar = rememberNoticeSnackbar(state.notice, actions.onNoticeShown)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -283,7 +270,10 @@ private fun TorrentRows(state: TorrentListState, actions: TorrentListActions) {
                     modifier = Modifier
                         .semantics { this.selected = selected }
                         .combinedClickable(
-                            onClick = { if (state.selected.isNotEmpty()) toggle() },
+                            onClick = {
+                                if (state.selected.isNotEmpty()) toggle()
+                                else actions.onOpen(torrent.hashString)
+                            },
                             onLongClickLabel = stringResource(R.string.select),
                             onLongClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -301,7 +291,6 @@ private fun TorrentRows(state: TorrentListState, actions: TorrentListActions) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SelectionBar(count: Int, actions: TorrentListActions, onRemove: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
     TopAppBar(
         navigationIcon = {
             IconButton(onClick = actions.onClearSelection) {
@@ -310,112 +299,7 @@ private fun SelectionBar(count: Int, actions: TorrentListActions, onRemove: () -
         },
         title = { Text("$count") },
         actions = {
-            IconButton(onClick = { actions.onAction(TorrentAction.START) }) {
-                Icon(
-                    painterResource(R.drawable.ic_play),
-                    stringResource(TorrentAction.START.label),
-                )
-            }
-            IconButton(onClick = { actions.onAction(TorrentAction.STOP) }) {
-                Icon(
-                    painterResource(R.drawable.ic_pause),
-                    stringResource(TorrentAction.STOP.label),
-                )
-            }
-            IconButton(onClick = onRemove) {
-                Icon(
-                    painterResource(R.drawable.ic_delete),
-                    stringResource(TorrentAction.REMOVE.label),
-                )
-            }
-            IconButton(onClick = { menu = true }) {
-                Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more_actions))
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                listOf(
-                    TorrentAction.START_NOW,
-                    TorrentAction.VERIFY,
-                    TorrentAction.REANNOUNCE,
-                ).forEach { action ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(action.label)) },
-                        onClick = {
-                            menu = false
-                            actions.onAction(action)
-                        },
-                    )
-                }
-                HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.select_all)) },
-                    onClick = {
-                        menu = false
-                        actions.onSelectAll()
-                    },
-                )
-            }
-        },
-    )
-}
-
-@Composable
-private fun RemoveDialog(
-    state: TorrentListState,
-    onDismiss: () -> Unit,
-    onConfirm: (deleteData: Boolean) -> Unit,
-) {
-    var deleteData by rememberSaveable { mutableStateOf(false) }
-    val count = state.selected.size
-    val single = state.torrents?.takeIf { count == 1 }
-        ?.find { it.hashString in state.selected }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(pluralStringResource(R.plurals.remove_title, count, count)) },
-        text = {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (single != null) Text(single.name)
-                Text(
-                    stringResource(
-                        if (deleteData) R.string.remove_delete_data_text
-                        else R.string.remove_keep_data_text,
-                    ),
-                )
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .toggleable(
-                            value = deleteData,
-                            role = Role.Checkbox,
-                            onValueChange = { deleteData = it },
-                        )
-                        .padding(vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Checkbox(checked = deleteData, onCheckedChange = null)
-                    Text(stringResource(R.string.remove_delete_data))
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(deleteData) },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error,
-                ),
-            ) {
-                Text(
-                    stringResource(
-                        if (deleteData) R.string.remove_and_delete else R.string.action_remove,
-                    ),
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TorrentActionButtons(actions.onAction, onRemove, onSelectAll = actions.onSelectAll)
         },
     )
 }

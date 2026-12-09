@@ -261,7 +261,7 @@ class RpcClientTest {
 
         client.torrentRemove(emptyList(), deleteData = true)
         client.torrentStop(emptyList())
-        assertTrue(client.torrentGet(ids = emptyList()).isEmpty())
+        assertTrue(client.torrentGet(hashes = emptyList()).isEmpty())
 
         assertEquals(0, server.requestCount)
     }

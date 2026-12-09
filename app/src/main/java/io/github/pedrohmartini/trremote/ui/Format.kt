@@ -1,5 +1,8 @@
 package io.github.pedrohmartini.trremote.ui
 
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.floor
 
@@ -41,4 +44,18 @@ fun formatPercent(fraction: Double): String {
     // Trunca: 99,96% vira 99,9%, nunca 100,0%.
     val percent = floor(fraction.coerceAtLeast(0.0) * 1000) / 10
     return String.format(PT_BR, "%.1f%%", percent)
+}
+
+private val DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", PT_BR)
+
+/** Data e hora locais; vazio quando o servidor não tem a data (0). */
+fun formatDate(unixSeconds: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+    if (unixSeconds <= 0) ""
+    else DATE.format(Instant.ofEpochSecond(unixSeconds).atZone(zone))
+
+/** Proporção enviado/baixado; -2 = infinita, outros negativos = indisponível. */
+fun formatRatio(ratio: Double): String = when {
+    ratio == -2.0 -> "∞"
+    ratio < 0 -> "—"
+    else -> String.format(PT_BR, "%.2f", ratio)
 }

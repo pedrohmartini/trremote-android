@@ -51,7 +51,7 @@ testar antes de seguir.
       (pedida em tempo de execução) para acessar servidores da rede de casa.
 - Perfis esperados: Raspberry, PC (casa), PC via VPN.
 - **Pronto quando:** o teste de conexão funciona com os dois servidores de casa e com o PC pela VPN.
-  - Testado: PC (casa). **Pendente:** Raspberry e PC pela VPN.
+  - Testado: PC (casa), PC pela VPN e Raspberry pela VPN.
 
 ## Fase 4 — Lista de torrents
 
@@ -85,9 +85,9 @@ testar antes de seguir.
 
 ## Fase 7 — Detalhes do torrent
 
-- [ ] Abas **Geral** (status, progresso, tamanhos, razão, pasta, hash, datas, erro),
+- [x] Abas **Geral** (status, progresso, tamanhos, razão, pasta, hash, datas, erro),
       **Arquivos** (lista com progresso, somente leitura) e **Trackers** (somente leitura).
-- [ ] Mesmas ações da lista (fase 5) na tela de detalhes.
+- [x] Mesmas ações da lista (fase 5) na tela de detalhes.
 - **Pronto quando:** as informações batem com as do desktop para o mesmo torrent.
 
 ## Fase 8 — Versão 0.1.0
