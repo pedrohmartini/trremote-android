@@ -7,7 +7,7 @@ Jetpack Compose.
 > **Projeto não oficial.** O TrRemote não tem ligação com o projeto Transmission.
 > "Transmission" é usado aqui só para dizer com qual servidor ele conversa.
 
-**Primeira versão (0.1.0):** o app cadastra servidores, acompanha a lista de torrents (com filtros, busca
+**Versão atual (0.2.0):** o app cadastra servidores, acompanha a lista de torrents (com filtros, busca
 e ordenação), mostra os detalhes (geral, arquivos, peers e trackers), age sobre um ou vários deles
 (iniciar, pausar, verificar, remover), liga o modo tartaruga, ajusta as preferências do servidor (inclusive limites de velocidade), mostra
 estatísticas e peers, e adiciona torrents por link magnet, URL ou arquivo
