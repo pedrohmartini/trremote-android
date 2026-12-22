@@ -107,6 +107,9 @@
     <string name="tab_files">Arquivos</string>
     <string name="tab_trackers">Trackers</string>
     <string name="torrent_missing">Este torrent não está mais no servidor.</string>
+    <string name="group_transfer">Transferência</string>
+    <string name="group_activity">Atividade</string>
+    <string name="group_info">Informações</string>
     <string name="info_error">Erro</string>
     <string name="info_status">Status</string>
     <string name="info_completed">Concluído</string>

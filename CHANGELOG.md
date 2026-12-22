@@ -11,6 +11,8 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
 - Barra de cima maior, que encolhe ao rolar a lista; busca em formato de pílula; aviso do modo
   tartaruga ao lado das velocidades.
 - Seleção: ações numa barra flutuante embaixo e contagem de selecionados na barra de cima.
+- Detalhes do torrent: cabeçalho com anel de progresso, aba Geral em blocos (Transferência,
+  Atividade, Informações) e cartões nas abas Arquivos, Peers e Trackers.
 
 ## [0.2.0] - 2026-12-08
 

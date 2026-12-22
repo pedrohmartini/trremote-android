@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -36,12 +34,10 @@ fun PeersTab(torrent: Torrent) {
         return
     }
     val peers = remember(torrent.peers) { sortedPeers(torrent.peers) }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = TabListPadding) {
         items(peers) { peer ->
             Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                Modifier.detailCard(),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 SelectionContainer { Text(peer.address) }
@@ -57,7 +53,6 @@ fun PeersTab(torrent: Torrent) {
                 )
                 if (notes.isNotEmpty()) Detail(notes.joinToString("   ·   "))
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }
 }

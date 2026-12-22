@@ -43,13 +43,13 @@ import io.github.pedrohmartini.trremote.ui.formatPercent
 import io.github.pedrohmartini.trremote.ui.formatSize
 import io.github.pedrohmartini.trremote.ui.formatSpeed
 
-/** Forma do cartão de cada torrent. */
-private val ItemShape = RoundedCornerShape(20.dp)
+/** Forma dos cartões: torrents na lista e blocos dos detalhes. */
+internal val ItemShape = RoundedCornerShape(20.dp)
 
 /** Aparência do torrent conforme o estado: ícone e cores do círculo e da barra. */
-private data class StatusLook(val icon: Int, val container: Color, val content: Color, val bar: Color)
+internal data class StatusLook(val icon: Int, val container: Color, val content: Color, val bar: Color)
 
-private fun statusLook(torrent: Torrent, colors: ColorScheme): StatusLook = when {
+internal fun statusLook(torrent: Torrent, colors: ColorScheme): StatusLook = when {
     torrent.hasError ->
         StatusLook(R.drawable.ic_priority, colors.errorContainer, colors.onErrorContainer, colors.error)
     else -> when (torrent.status) {
