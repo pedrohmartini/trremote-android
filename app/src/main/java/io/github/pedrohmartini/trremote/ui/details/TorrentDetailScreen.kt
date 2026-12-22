@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -39,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -49,6 +46,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.pedrohmartini.trremote.R
 import io.github.pedrohmartini.trremote.rpc.Torrent
 import io.github.pedrohmartini.trremote.rpc.TorrentStatus
+import io.github.pedrohmartini.trremote.ui.ConnectionBanner
+import io.github.pedrohmartini.trremote.ui.EmptyState
 import io.github.pedrohmartini.trremote.ui.formatEta
 import io.github.pedrohmartini.trremote.ui.formatPercent
 import io.github.pedrohmartini.trremote.ui.formatSpeed
@@ -192,21 +191,23 @@ fun TorrentDetailContent(
             .fillMaxSize()
             .padding(innerPadding)
         if (torrent == null) {
-            Column(
-                modifier.padding(32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                when {
-                    state.missing -> Text(
-                        stringResource(R.string.torrent_missing),
-                        textAlign = TextAlign.Center,
-                    )
-                    state.error != null -> {
-                        Text(state.error, textAlign = TextAlign.Center)
-                        Button(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
-                    }
-                    else -> CircularProgressIndicator()
+            when {
+                state.missing -> EmptyState(
+                    icon = R.drawable.ic_inbox,
+                    text = stringResource(R.string.torrent_missing),
+                    modifier = modifier,
+                )
+                state.error != null -> EmptyState(
+                    icon = R.drawable.ic_cloud_off,
+                    title = stringResource(R.string.connection_failed),
+                    text = state.error,
+                    isError = true,
+                    button = stringResource(R.string.try_again),
+                    onButton = onRetry,
+                    modifier = modifier,
+                )
+                else -> Box(modifier, contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
                 }
             }
             return@Scaffold
@@ -227,15 +228,10 @@ fun TorrentDetailContent(
                 }
             }
             if (state.error != null) {
-                Surface(color = MaterialTheme.colorScheme.errorContainer) {
-                    Text(
-                        stringResource(R.string.no_connection, state.error),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
+                ConnectionBanner(
+                    state.error,
+                    Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                )
             }
             HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
                 when (page) {

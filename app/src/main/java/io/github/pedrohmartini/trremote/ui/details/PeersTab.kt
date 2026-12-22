@@ -3,8 +3,6 @@ package io.github.pedrohmartini.trremote.ui.details
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -30,7 +28,7 @@ fun sortedPeers(peers: List<Peer>): List<Peer> = peers.sortedWith(
 @Composable
 fun PeersTab(torrent: Torrent) {
     if (torrent.peers.isEmpty()) {
-        Empty(R.string.no_peers)
+        Empty(R.drawable.ic_group, R.string.no_peers)
         return
     }
     val peers = remember(torrent.peers) { sortedPeers(torrent.peers) }

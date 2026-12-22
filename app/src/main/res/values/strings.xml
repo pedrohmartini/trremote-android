@@ -40,6 +40,7 @@
     <string name="no_torrents_found">Nenhum torrent com esse filtro ou busca.</string>
     <string name="no_connection">Sem conexão. %1$s</string>
     <string name="try_again">Tentar de novo</string>
+    <string name="connection_failed">Não foi possível conectar</string>
     <string name="switch_server">Trocar de servidor</string>
     <string name="manage_servers">Gerenciar servidores</string>
     <string name="search">Buscar</string>

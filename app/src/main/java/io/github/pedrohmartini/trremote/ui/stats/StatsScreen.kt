@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.pedrohmartini.trremote.R
 import io.github.pedrohmartini.trremote.rpc.TransferStats
+import io.github.pedrohmartini.trremote.ui.ConnectionBanner
 import io.github.pedrohmartini.trremote.ui.formatEta
 import io.github.pedrohmartini.trremote.ui.formatRatio
 import io.github.pedrohmartini.trremote.ui.formatSize
@@ -70,10 +71,7 @@ fun StatsContent(state: StatsState, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (state.error != null) {
-                Text(
-                    stringResource(R.string.no_connection, state.error),
-                    color = MaterialTheme.colorScheme.error,
-                )
+                ConnectionBanner(state.error)
             }
             val stats = state.stats
             if (stats == null) {

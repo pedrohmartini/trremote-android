@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,7 +41,6 @@ import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -76,7 +74,6 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -85,6 +82,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.pedrohmartini.trremote.R
+import io.github.pedrohmartini.trremote.ui.ConnectionBanner
+import io.github.pedrohmartini.trremote.ui.EmptyState
 import io.github.pedrohmartini.trremote.ui.add.AddTorrentActivity
 import io.github.pedrohmartini.trremote.ui.formatSpeed
 import io.github.pedrohmartini.trremote.ui.rememberWithLocalNetwork
@@ -259,14 +258,18 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
             .padding(innerPadding)
         when {
             !state.ready -> Unit
-            state.active == null -> Message(
+            state.active == null -> EmptyState(
+                icon = R.drawable.ic_dns,
                 text = stringResource(R.string.no_active_server),
                 button = stringResource(R.string.add_server),
                 onButton = actions.onManageServers,
                 modifier = modifier,
             )
-            state.torrents == null && state.error != null -> Message(
+            state.torrents == null && state.error != null -> EmptyState(
+                icon = R.drawable.ic_cloud_off,
+                title = stringResource(R.string.connection_failed),
                 text = state.error,
+                isError = true,
                 button = stringResource(R.string.try_again),
                 onButton = actions.onRefresh,
                 modifier = modifier,
@@ -278,7 +281,12 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
             ) { CircularProgressIndicator() }
             else -> Column(modifier) {
                 FilterRow(state, actions.onFilter)
-                if (state.error != null) ErrorBanner(state.error)
+                if (state.error != null) {
+                    ConnectionBanner(
+                        state.error,
+                        Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                    )
+                }
                 TorrentRows(state, actions, listState)
             }
         }
@@ -307,10 +315,11 @@ private fun TorrentRows(
             if (state.visible.isEmpty()) {
                 // Dentro da lista para o "puxar para atualizar" continuar funcionando.
                 item {
-                    Message(
+                    val none = state.torrents.isNullOrEmpty()
+                    EmptyState(
+                        icon = if (none) R.drawable.ic_inbox else R.drawable.ic_search_off,
                         text = stringResource(
-                            if (state.torrents.isNullOrEmpty()) R.string.no_torrents
-                            else R.string.no_torrents_found,
+                            if (none) R.string.no_torrents else R.string.no_torrents_found,
                         ),
                         modifier = Modifier.fillParentMaxSize(),
                     )
@@ -578,38 +587,6 @@ private fun FilterRow(state: TorrentListState, onFilter: (TorrentFilter) -> Unit
                 onClick = { onFilter(filter) },
                 label = { Text("${stringResource(filter.label)} (${state.counts[filter]})") },
             )
-        }
-    }
-}
-
-@Composable
-private fun ErrorBanner(message: String) {
-    Surface(color = MaterialTheme.colorScheme.errorContainer) {
-        Text(
-            stringResource(R.string.no_connection, message),
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-    }
-}
-
-@Composable
-private fun Message(
-    text: String,
-    modifier: Modifier,
-    button: String? = null,
-    onButton: () -> Unit = {},
-) {
-    Column(
-        modifier.padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(text, textAlign = TextAlign.Center)
-        if (button != null) {
-            Button(onClick = onButton) { Text(button) }
         }
     }
 }

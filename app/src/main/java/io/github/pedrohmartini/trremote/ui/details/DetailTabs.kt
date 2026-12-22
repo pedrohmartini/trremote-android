@@ -1,5 +1,6 @@
 package io.github.pedrohmartini.trremote.ui.details
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import io.github.pedrohmartini.trremote.R
 import io.github.pedrohmartini.trremote.rpc.Torrent
 import io.github.pedrohmartini.trremote.rpc.Tracker
+import io.github.pedrohmartini.trremote.ui.EmptyState
 import io.github.pedrohmartini.trremote.ui.formatDate
 import io.github.pedrohmartini.trremote.ui.formatEta
 import io.github.pedrohmartini.trremote.ui.formatPercent
@@ -238,7 +240,7 @@ fun fileRows(torrent: Torrent): List<FileRow> {
 fun FilesTab(torrent: Torrent) {
     val rows = remember(torrent.files, torrent.fileStats) { fileRows(torrent) }
     if (rows.isEmpty()) {
-        Empty(R.string.no_files)
+        Empty(R.drawable.ic_folder_open, R.string.no_files)
         return
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = TabListPadding) {
@@ -281,7 +283,7 @@ fun FilesTab(torrent: Torrent) {
 @Composable
 fun TrackersTab(torrent: Torrent) {
     if (torrent.trackerStats.isEmpty()) {
-        Empty(R.string.no_trackers)
+        Empty(R.drawable.ic_cell_tower, R.string.no_trackers)
         return
     }
     val trackers = torrent.trackerStats.sortedWith(compareBy<Tracker> { it.tier }.thenBy { it.id })
@@ -329,11 +331,6 @@ internal fun Detail(text: String) {
 }
 
 @Composable
-internal fun Empty(@StringRes text: Int) {
-    Text(
-        stringResource(text),
-        Modifier
-            .fillMaxSize()
-            .padding(32.dp),
-    )
+internal fun Empty(@DrawableRes icon: Int, @StringRes text: Int) {
+    EmptyState(icon, stringResource(text), Modifier.fillMaxSize())
 }

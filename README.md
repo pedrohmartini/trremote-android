@@ -42,3 +42,7 @@ ID próprio (`.debug`) e pode ficar instalada junto com a de release.
 ## Licença
 
 [GPL-2.0-or-later](LICENSE).
+
+Os ícones da interface (exceto a tartaruga e o ícone do app) são do
+[Material Symbols](https://github.com/google/material-design-icons), do Google, sob a licença
+[Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).

@@ -15,6 +15,8 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
   Atividade, Informações) e cartões nas abas Arquivos, Peers e Trackers.
 - Deslizar o cartão de um torrent para o lado inicia ou pausa.
 - Botão "+ Adicionar", que encolhe para só o "+" ao rolar a lista.
+- Ícones Material Symbols Rounded em toda a interface.
+- Telas vazias e de erro com ícone grande, e aviso de conexão perdida em cartão arredondado.
 
 ## [0.2.0] - 2026-12-08
 
