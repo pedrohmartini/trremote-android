@@ -18,6 +18,9 @@
     <string name="delete_server_title">Excluir servidor?</string>
     <string name="delete_server_text">“%1$s” será removido deste celular. Nada muda no servidor.</string>
 
+    <string name="section_connection">Conexão</string>
+    <string name="section_auth">Autenticação</string>
+    <string name="section_advanced">Avançado</string>
     <string name="field_name">Nome</string>
     <string name="field_host">Endereço (IP ou nome)</string>
     <string name="field_port">Porta</string>
@@ -146,6 +149,8 @@
     <string name="tracker_next">Próximo anúncio: %1$s</string>
 
     <string name="add_torrent">Adicionar torrent</string>
+    <string name="add_section_torrent">Torrent</string>
+    <string name="add_section_options">Opções</string>
     <string name="add">Adicionar</string>
     <string name="link_field">Link magnet ou URL do .torrent</string>
     <string name="pick_torrent_file">Escolher arquivo .torrent</string>

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -34,6 +32,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.pedrohmartini.trremote.R
+import io.github.pedrohmartini.trremote.ui.Section
+import io.github.pedrohmartini.trremote.ui.SwitchRow
 
 @Composable
 internal fun PrefSectionContent(
@@ -44,12 +44,18 @@ internal fun PrefSectionContent(
 ) {
     val fields = section.fields.filter(values::has)
     if (fields.isEmpty()) return
-    Text(
-        stringResource(section.title),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 8.dp),
-    )
+    Section(stringResource(section.title)) {
+        SectionFields(fields, values, state, actions)
+    }
+}
+
+@Composable
+private fun SectionFields(
+    fields: List<PrefField>,
+    values: PrefValues,
+    state: ServerPrefsState,
+    actions: ServerPrefsActions,
+) {
     fields.forEach { field ->
         PrefFieldContent(field, values, onEdit = { actions.onEdit(field, it) })
         // As ações ficam logo depois do campo a que se referem.
@@ -104,19 +110,12 @@ private fun PrefFieldContent(field: PrefField, values: PrefValues, onEdit: (Stri
     val enabled = values.isEnabled(field)
     val draft = values.draft(field)
     when (field) {
-        is PrefField.Toggle -> Row(
-            Modifier
-                .fillMaxWidth()
-                .toggleable(values.isOn(field.key), enabled, Role.Switch) {
-                    onEdit(it.toString())
-                }
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(label, Modifier.weight(1f))
-            Switch(checked = values.isOn(field.key), onCheckedChange = null, enabled = enabled)
-        }
+        is PrefField.Toggle -> SwitchRow(
+            label,
+            checked = values.isOn(field.key),
+            onChange = { onEdit(it.toString()) },
+            enabled = enabled,
+        )
 
         is PrefField.Number -> Input(label, draft, enabled, values.isInvalid(field), onEdit,
             KeyboardType.Number,

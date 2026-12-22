@@ -26,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.pedrohmartini.trremote.R
+import io.github.pedrohmartini.trremote.ui.CardShape
 import io.github.pedrohmartini.trremote.rpc.Torrent
 import io.github.pedrohmartini.trremote.rpc.TorrentStatus
 import kotlinx.coroutines.launch
@@ -92,7 +93,7 @@ private fun SwipeBackground(state: SwipeToDismissBoxState, action: TorrentAction
             .fillMaxSize()
             // Mesmas margens e forma do cartão (ver TorrentItem).
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(ItemShape)
+            .clip(CardShape)
             .background(background)
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,19 +23,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.pedrohmartini.trremote.R
 import io.github.pedrohmartini.trremote.rpc.Torrent
 import io.github.pedrohmartini.trremote.rpc.Tracker
+import io.github.pedrohmartini.trremote.ui.CardShape
 import io.github.pedrohmartini.trremote.ui.EmptyState
+import io.github.pedrohmartini.trremote.ui.InfoRow
+import io.github.pedrohmartini.trremote.ui.Section
 import io.github.pedrohmartini.trremote.ui.formatDate
 import io.github.pedrohmartini.trremote.ui.formatEta
 import io.github.pedrohmartini.trremote.ui.formatPercent
 import io.github.pedrohmartini.trremote.ui.formatRatio
 import io.github.pedrohmartini.trremote.ui.formatSize
 import io.github.pedrohmartini.trremote.ui.formatSpeed
-import io.github.pedrohmartini.trremote.ui.torrents.ItemShape
 import io.github.pedrohmartini.trremote.ui.torrents.progress
 import io.github.pedrohmartini.trremote.ui.torrents.statusText
 
@@ -127,27 +126,9 @@ fun GeneralTab(torrent: Torrent) {
 
 private fun count(value: Int) = if (value < 0) "—" else value.toString()
 
-/** Título colorido e, embaixo, um bloco arredondado com os campos. */
 @Composable
-private fun Group(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Text(
-            stringResource(title),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
-        )
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .clip(ItemShape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
-    }
-}
+private fun Group(@StringRes title: Int, content: @Composable ColumnScope.() -> Unit) =
+    Section(stringResource(title), content = content)
 
 @Composable
 private fun ErrorCard(message: String) {
@@ -156,7 +137,7 @@ private fun ErrorCard(message: String) {
         Modifier
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .fillMaxWidth()
-            .clip(ItemShape)
+            .clip(CardShape)
             .background(colors.errorContainer)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -170,39 +151,16 @@ private fun ErrorCard(message: String) {
     }
 }
 
-/**
- * Nome à esquerda e valor à direita; [stacked] põe o valor embaixo, para textos longos
- * (pasta, hash, comentário).
- */
 @Composable
-private fun Field(@StringRes label: Int, value: String, stacked: Boolean = false) {
-    val labelStyle = MaterialTheme.typography.bodyMedium
-    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
-    if (stacked) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(label), style = labelStyle, color = labelColor)
-            Text(value)
-        }
-    } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(label), style = labelStyle, color = labelColor)
-            Text(
-                value,
-                // Números com largura fixa, alinhados à direita.
-                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
-                textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
+private fun Field(@StringRes label: Int, value: String, stacked: Boolean = false) =
+    InfoRow(stringResource(label), value, stacked)
 
 /** Cartão arredondado de cada item das abas Arquivos, Peers e Trackers. */
 @Composable
 internal fun Modifier.detailCard(): Modifier = this
     .padding(horizontal = 12.dp, vertical = 4.dp)
     .fillMaxWidth()
-    .clip(ItemShape)
+    .clip(CardShape)
     .background(MaterialTheme.colorScheme.surfaceContainer)
     .padding(horizontal = 16.dp, vertical = 12.dp)
 

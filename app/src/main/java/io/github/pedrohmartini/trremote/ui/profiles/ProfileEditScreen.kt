@@ -2,14 +2,12 @@ package io.github.pedrohmartini.trremote.ui.profiles
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
@@ -20,12 +18,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -41,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,6 +44,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pedrohmartini.trremote.R
 import io.github.pedrohmartini.trremote.data.FormField
+import io.github.pedrohmartini.trremote.ui.NoticeCard
+import io.github.pedrohmartini.trremote.ui.Section
+import io.github.pedrohmartini.trremote.ui.SwitchRow
 import io.github.pedrohmartini.trremote.ui.rememberWithLocalNetwork
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,7 +102,7 @@ fun ProfileEditScreen(viewModel: ProfileEditViewModel, onClose: () -> Unit) {
                 .padding(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(vertical = 8.dp),
         )
     }
 
@@ -138,88 +136,93 @@ private fun ProfileFields(
     // Pede a permissão (se faltar) e testa em seguida, autorizada ou não.
     val testConnection = rememberWithLocalNetwork(viewModel::test)
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Field(
-            value = form.name,
-            onValueChange = { viewModel.onFormChange(form.copy(name = it)) },
-            label = R.string.field_name,
-            error = R.string.error_name.takeIf { FormField.NAME in state.errors },
-            keyboard = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Sentences,
-                imeAction = ImeAction.Next,
-            ),
-        )
-        Field(
-            value = form.host,
-            onValueChange = { viewModel.onFormChange(form.copy(host = it)) },
-            label = R.string.field_host,
-            error = R.string.error_host.takeIf { FormField.HOST in state.errors },
-            keyboard = plainKeyboard(KeyboardType.Uri),
-        )
-        Field(
-            value = form.port,
-            onValueChange = { viewModel.onFormChange(form.copy(port = it)) },
-            label = R.string.field_port,
-            error = R.string.error_port.takeIf { FormField.PORT in state.errors },
-            keyboard = plainKeyboard(KeyboardType.Number),
-        )
-        Field(
-            value = form.path,
-            onValueChange = { viewModel.onFormChange(form.copy(path = it)) },
-            label = R.string.field_path,
-            keyboard = plainKeyboard(KeyboardType.Uri),
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(
-                    value = form.https,
-                    role = Role.Switch,
-                    onValueChange = { viewModel.onFormChange(form.copy(https = it)) },
-                )
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    Column(modifier) {
+        Section(stringResource(R.string.section_connection)) {
+            Field(
+                value = form.name,
+                onValueChange = { viewModel.onFormChange(form.copy(name = it)) },
+                label = R.string.field_name,
+                error = R.string.error_name.takeIf { FormField.NAME in state.errors },
+                keyboard = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Next,
+                ),
+            )
+            Field(
+                value = form.host,
+                onValueChange = { viewModel.onFormChange(form.copy(host = it)) },
+                label = R.string.field_host,
+                error = R.string.error_host.takeIf { FormField.HOST in state.errors },
+                keyboard = plainKeyboard(KeyboardType.Uri),
+            )
+            Field(
+                value = form.port,
+                onValueChange = { viewModel.onFormChange(form.copy(port = it)) },
+                label = R.string.field_port,
+                error = R.string.error_port.takeIf { FormField.PORT in state.errors },
+                keyboard = plainKeyboard(KeyboardType.Number),
+            )
+            Field(
+                value = form.path,
+                onValueChange = { viewModel.onFormChange(form.copy(path = it)) },
+                label = R.string.field_path,
+                keyboard = plainKeyboard(KeyboardType.Uri),
+            )
+            SwitchRow(
+                stringResource(R.string.field_https),
+                checked = form.https,
+                onChange = { viewModel.onFormChange(form.copy(https = it)) },
+            )
+        }
+        Section(stringResource(R.string.section_auth)) {
+            Field(
+                value = form.username,
+                onValueChange = { viewModel.onFormChange(form.copy(username = it)) },
+                label = R.string.field_username,
+                keyboard = plainKeyboard(KeyboardType.Email),
+            )
+            PasswordField(form.password, viewModel::onPasswordChange)
+        }
+        Section(stringResource(R.string.section_advanced)) {
+            Field(
+                value = form.timeout,
+                onValueChange = { viewModel.onFormChange(form.copy(timeout = it)) },
+                label = R.string.field_timeout,
+                error = R.string.error_timeout.takeIf { FormField.TIMEOUT in state.errors },
+                keyboard = plainKeyboard(KeyboardType.Number, ImeAction.Done),
+            )
+        }
+
+        // Botões e resultado do teste fora dos blocos, com a mesma margem deles.
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.field_https), Modifier.weight(1f))
-            Switch(checked = form.https, onCheckedChange = null)
-        }
-        Field(
-            value = form.username,
-            onValueChange = { viewModel.onFormChange(form.copy(username = it)) },
-            label = R.string.field_username,
-            keyboard = plainKeyboard(KeyboardType.Email),
-        )
-        PasswordField(form.password, viewModel::onPasswordChange)
-        Field(
-            value = form.timeout,
-            onValueChange = { viewModel.onFormChange(form.copy(timeout = it)) },
-            label = R.string.field_timeout,
-            error = R.string.error_timeout.takeIf { FormField.TIMEOUT in state.errors },
-            keyboard = plainKeyboard(KeyboardType.Number, ImeAction.Done),
-        )
+            OutlinedButton(
+                onClick = testConnection,
+                enabled = state.test != TestResult.Running,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.test_connection)) }
 
-        OutlinedButton(
-            onClick = testConnection,
-            enabled = state.test != TestResult.Running,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.test_connection)) }
+            when (val test = state.test) {
+                null -> Unit
+                TestResult.Running -> CircularProgressIndicator(
+                    Modifier
+                        .size(32.dp)
+                        .align(Alignment.CenterHorizontally),
+                )
+                is TestResult.Success -> NoticeCard(
+                    R.drawable.ic_check,
+                    stringResource(R.string.test_success, test.version, test.rpcVersion),
+                    isError = false,
+                )
+                is TestResult.Failure ->
+                    NoticeCard(R.drawable.ic_cloud_off, test.message, isError = true)
+            }
 
-        when (val test = state.test) {
-            null -> Unit
-            TestResult.Running -> CircularProgressIndicator(
-                Modifier
-                    .size(32.dp)
-                    .align(Alignment.CenterHorizontally),
-            )
-            is TestResult.Success -> Text(
-                stringResource(R.string.test_success, test.version, test.rpcVersion),
-                color = MaterialTheme.colorScheme.primary,
-            )
-            is TestResult.Failure -> Text(test.message, color = MaterialTheme.colorScheme.error)
-        }
-
-        Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.save))
+            Button(onClick = viewModel::save, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.save))
+            }
         }
     }
 }

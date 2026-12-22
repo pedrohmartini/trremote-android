@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,10 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -40,12 +37,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pedrohmartini.trremote.R
 import io.github.pedrohmartini.trremote.rpc.AddResult
+import io.github.pedrohmartini.trremote.ui.EmptyState
+import io.github.pedrohmartini.trremote.ui.NoticeCard
+import io.github.pedrohmartini.trremote.ui.Section
+import io.github.pedrohmartini.trremote.ui.SwitchRow
 import io.github.pedrohmartini.trremote.ui.rememberWithLocalNetwork
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,60 +83,68 @@ fun AddTorrentScreen(
             )
         },
     ) { innerPadding ->
+        if (!state.ready) return@Scaffold
+        if (state.server == null) {
+            EmptyState(
+                icon = R.drawable.ic_dns,
+                text = stringResource(R.string.no_active_server),
+                button = stringResource(R.string.add_server),
+                onButton = onOpenApp,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            )
+            return@Scaffold
+        }
         Column(
             Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(vertical = 8.dp),
         ) {
-            if (!state.ready) return@Column
-            if (state.server == null) {
-                Text(stringResource(R.string.no_active_server))
-                Button(onClick = onOpenApp) { Text(stringResource(R.string.add_server)) }
-                return@Column
+            Section(stringResource(R.string.add_section_torrent)) {
+                Source(
+                    state,
+                    onLink = viewModel::setLink,
+                    onPickFile = {
+                        picker.launch(
+                            arrayOf("application/x-bittorrent", "application/octet-stream"),
+                        )
+                    },
+                    onRemoveFile = viewModel::removeFile,
+                )
             }
-
-            Source(
-                state,
-                onLink = viewModel::setLink,
-                onPickFile = {
-                    picker.launch(arrayOf("application/x-bittorrent", "application/octet-stream"))
-                },
-                onRemoveFile = viewModel::removeFile,
-            )
-            ServerField(state, viewModel::selectServer)
-            OutlinedTextField(
-                value = state.folder,
-                onValueChange = viewModel::setFolder,
-                label = { Text(stringResource(R.string.download_folder)) },
-                supportingText = { Text(stringResource(R.string.download_folder_hint)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = state.paused,
-                        role = Role.Switch,
-                        onValueChange = viewModel::setPaused,
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.add_paused), Modifier.weight(1f))
-                Switch(checked = state.paused, onCheckedChange = null)
+            Section(stringResource(R.string.add_section_options)) {
+                ServerField(state, viewModel::selectServer)
+                OutlinedTextField(
+                    value = state.folder,
+                    onValueChange = viewModel::setFolder,
+                    label = { Text(stringResource(R.string.download_folder)) },
+                    supportingText = { Text(stringResource(R.string.download_folder_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                SwitchRow(
+                    stringResource(R.string.add_paused),
+                    checked = state.paused,
+                    onChange = viewModel::setPaused,
+                )
             }
-
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(
-                onClick = viewModel::add,
-                enabled = !state.adding,
-                modifier = Modifier.fillMaxWidth(),
+            // Erro e botão fora dos blocos, com a mesma margem deles.
+            Column(
+                Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (state.adding) CircularProgressIndicator()
-                else Text(stringResource(R.string.add))
+                state.error?.let { NoticeCard(R.drawable.ic_cloud_off, it, isError = true) }
+                Button(
+                    onClick = viewModel::add,
+                    enabled = !state.adding,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (state.adding) CircularProgressIndicator()
+                    else Text(stringResource(R.string.add))
+                }
             }
         }
     }
@@ -152,25 +160,27 @@ private fun Source(
 ) {
     val file = state.file
     if (file != null) {
-        OutlinedCard(Modifier.fillMaxWidth()) {
-            Row(
-                Modifier.padding(start = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    file.name,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(vertical = 12.dp),
+        // Já dentro de um bloco: só o nome do arquivo e o "x" para tirar.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_folder_open),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                file.name,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = onRemoveFile) {
+                Icon(
+                    painterResource(R.drawable.ic_close),
+                    stringResource(R.string.remove_file),
                 )
-                IconButton(onClick = onRemoveFile) {
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        stringResource(R.string.remove_file),
-                    )
-                }
             }
         }
         return
@@ -194,7 +204,7 @@ private fun Source(
             Text(stringResource(R.string.pick_torrent_file))
         }
         if (state.fileError) {
-            Text(stringResource(R.string.error_file), color = MaterialTheme.colorScheme.error)
+            NoticeCard(R.drawable.ic_priority, stringResource(R.string.error_file), isError = true)
         }
     }
 }

@@ -1,7 +1,7 @@
 package io.github.pedrohmartini.trremote.ui.prefs
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +13,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -40,10 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pedrohmartini.trremote.R
+import io.github.pedrohmartini.trremote.ui.EmptyState
 import kotlinx.coroutines.launch
 
 /** Ações da tela, separadas do ViewModel para o conteúdo poder ser pré-visualizado. */
@@ -144,17 +143,18 @@ fun ServerPrefsContent(state: ServerPrefsState, actions: ServerPrefsActions, onB
             .consumeWindowInsets(innerPadding)
             .imePadding()
         if (values == null) {
-            Column(
-                modifier.padding(32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (state.loadError == null) {
-                    CircularProgressIndicator()
-                } else {
-                    Text(state.loadError, textAlign = TextAlign.Center)
-                    Button(onClick = actions.onRetry) { Text(stringResource(R.string.try_again)) }
-                }
+            if (state.loadError == null) {
+                Box(modifier, contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            } else {
+                EmptyState(
+                    icon = R.drawable.ic_cloud_off,
+                    title = stringResource(R.string.connection_failed),
+                    text = state.loadError,
+                    isError = true,
+                    button = stringResource(R.string.try_again),
+                    onButton = actions.onRetry,
+                    modifier = modifier,
+                )
             }
             return@Scaffold
         }
@@ -176,8 +176,7 @@ fun ServerPrefsContent(state: ServerPrefsState, actions: ServerPrefsActions, onB
                     Modifier
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(vertical = 8.dp),
                 ) {
                     PREF_PAGES[index].sections.forEach { section ->
                         PrefSectionContent(section, values, state, actions)

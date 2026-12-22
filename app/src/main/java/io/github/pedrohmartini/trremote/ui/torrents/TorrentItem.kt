@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -36,15 +35,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.pedrohmartini.trremote.R
+import io.github.pedrohmartini.trremote.ui.CardShape
 import io.github.pedrohmartini.trremote.rpc.Torrent
 import io.github.pedrohmartini.trremote.rpc.TorrentStatus
 import io.github.pedrohmartini.trremote.ui.formatEta
 import io.github.pedrohmartini.trremote.ui.formatPercent
 import io.github.pedrohmartini.trremote.ui.formatSize
 import io.github.pedrohmartini.trremote.ui.formatSpeed
-
-/** Forma dos cartões: torrents na lista e blocos dos detalhes. */
-internal val ItemShape = RoundedCornerShape(20.dp)
 
 /** Aparência do torrent conforme o estado: ícone e cores do círculo e da barra. */
 internal data class StatusLook(val icon: Int, val container: Color, val content: Color, val bar: Color)
@@ -90,7 +87,7 @@ fun TorrentItem(torrent: Torrent, selected: Boolean, modifier: Modifier = Modifi
         Modifier
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .fillMaxWidth()
-            .clip(ItemShape)
+            .clip(CardShape)
             .background(background)
             // O toque (e a "ondinha" do toque) fica dentro do cartão arredondado.
             .then(modifier)

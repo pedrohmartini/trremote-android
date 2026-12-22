@@ -83,26 +83,40 @@ fun EmptyState(
 /** Aviso de que a última atualização falhou; os dados na tela podem estar desatualizados. */
 @Composable
 fun ConnectionBanner(message: String, modifier: Modifier = Modifier) {
+    NoticeCard(
+        R.drawable.ic_cloud_off,
+        stringResource(R.string.no_connection, message),
+        isError = true,
+        modifier = modifier,
+    )
+}
+
+/** Cartão pequeno de aviso, com ícone: vermelho para erro, colorido para sucesso. */
+@Composable
+fun NoticeCard(
+    @DrawableRes icon: Int,
+    text: String,
+    isError: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
+    val container = if (isError) colors.errorContainer else colors.primaryContainer
+    val content = if (isError) colors.onErrorContainer else colors.onPrimaryContainer
     Row(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.errorContainer)
+            .background(container)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painterResource(R.drawable.ic_cloud_off),
+            painterResource(icon),
             contentDescription = null,
-            tint = colors.onErrorContainer,
+            tint = content,
             modifier = Modifier.size(20.dp),
         )
-        Text(
-            stringResource(R.string.no_connection, message),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onErrorContainer,
-        )
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = content)
     }
 }

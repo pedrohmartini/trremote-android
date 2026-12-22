@@ -17,6 +17,8 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
 - Botão "+ Adicionar", que encolhe para só o "+" ao rolar a lista.
 - Ícones Material Symbols Rounded em toda a interface.
 - Telas vazias e de erro com ícone grande, e aviso de conexão perdida em cartão arredondado.
+- Servidores, edição de servidor, preferências, estatísticas, adicionar torrent e "Sobre" no mesmo
+  estilo: cartões e blocos arredondados.
 
 ## [0.2.0] - 2026-12-08
 
