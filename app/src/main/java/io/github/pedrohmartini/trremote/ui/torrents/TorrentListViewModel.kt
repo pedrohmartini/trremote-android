@@ -159,11 +159,20 @@ class TorrentListViewModel(
     fun clearSelection() = _state.update { it.copy(selected = emptySet()) }
 
     /** Aplica a ação aos selecionados e sai do modo de seleção. */
+    /** Ação sobre os torrents marcados; a seleção termina. */
     fun perform(action: TorrentAction) {
-        val profile = _state.value.active ?: return
+        if (_state.value.active == null) return
         val hashes = _state.value.selected.toList()
         if (hashes.isEmpty()) return
         clearSelection()
+        perform(action, hashes)
+    }
+
+    /** Ação sobre um torrent só, sem mexer na seleção (o gesto de deslizar o cartão). */
+    fun performOn(hash: String, action: TorrentAction) = perform(action, listOf(hash))
+
+    private fun perform(action: TorrentAction, hashes: List<String>) {
+        val profile = _state.value.active ?: return
         viewModelScope.launch {
             val notice = try {
                 RpcClient(repository.rpcConfig(profile)).perform(action, hashes)

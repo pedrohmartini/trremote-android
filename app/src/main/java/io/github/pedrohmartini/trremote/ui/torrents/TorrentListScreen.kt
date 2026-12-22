@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -27,9 +28,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -50,6 +51,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +71,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -97,6 +101,7 @@ data class TorrentListActions(
     val onSelectAll: () -> Unit = {},
     val onClearSelection: () -> Unit = {},
     val onAction: (TorrentAction) -> Unit = {},
+    val onSwipe: (String, TorrentAction) -> Unit = { _, _ -> },
     val onNoticeShown: () -> Unit = {},
     val onAdd: () -> Unit = {},
     val onOpen: (String) -> Unit = {},
@@ -149,6 +154,7 @@ fun TorrentListScreen(
             onSelectAll = viewModel::selectAll,
             onClearSelection = viewModel::clearSelection,
             onAction = viewModel::perform,
+            onSwipe = viewModel::performOn,
             onNoticeShown = viewModel::noticeShown,
             onAdd = dropUnlessResumed {
                 context.startActivity(Intent(context, AddTorrentActivity::class.java))
@@ -188,6 +194,13 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
     val snackbar = rememberNoticeSnackbar(state.notice, actions.onNoticeShown)
     TurtleSnackbar(state.turtleNotice, snackbar, actions.onTurtleNoticeShown)
 
+    // Trocar de filtro ou ordenação volta ao topo.
+    val listState = key(state.filter, state.order) { rememberLazyListState() }
+    // O botão "+ Adicionar" mostra o texto só no topo da lista; rolando, fica só o "+".
+    val fabExpanded by remember(listState) {
+        derivedStateOf { listState.firstVisibleItemIndex == 0 }
+    }
+
     // Liga a rolagem da lista à barra: ela encolhe quando a lista sobe.
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
@@ -200,9 +213,18 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
             if (selecting) {
                 SelectionToolbar(actions.onAction, onRemove = { confirmRemove = true })
             } else if (state.active != null) {
-                FloatingActionButton(onClick = actions.onAdd) {
-                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_torrent))
-                }
+                ExtendedFloatingActionButton(
+                    text = { Text(stringResource(R.string.add)) },
+                    icon = {
+                        Icon(
+                            painterResource(R.drawable.ic_add),
+                            // Encolhido, o texto some; o leitor de tela ainda precisa do nome.
+                            if (fabExpanded) null else stringResource(R.string.add_torrent),
+                        )
+                    },
+                    onClick = actions.onAdd,
+                    expanded = fabExpanded,
+                )
             }
         },
         topBar = {
@@ -257,7 +279,7 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
             else -> Column(modifier) {
                 FilterRow(state, actions.onFilter)
                 if (state.error != null) ErrorBanner(state.error)
-                TorrentRows(state, actions)
+                TorrentRows(state, actions, listState)
             }
         }
     }
@@ -265,15 +287,17 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TorrentRows(state: TorrentListState, actions: TorrentListActions) {
+private fun TorrentRows(
+    state: TorrentListState,
+    actions: TorrentListActions,
+    listState: LazyListState,
+) {
     val haptics = LocalHapticFeedback.current
     PullToRefreshBox(
         isRefreshing = state.refreshing,
         onRefresh = actions.onRefresh,
         modifier = Modifier.fillMaxSize(),
     ) {
-        // Trocar de filtro ou ordenação volta ao topo.
-        val listState = key(state.filter, state.order) { rememberLazyListState() }
         LazyColumn(
             Modifier.fillMaxSize(),
             state = listState,
@@ -296,25 +320,43 @@ private fun TorrentRows(state: TorrentListState, actions: TorrentListActions) {
                 val selected = torrent.hashString in state.selected
                 val toggle = { actions.onToggleSelection(torrent.hashString) }
                 // Anima a entrada, a saída e a troca de posição na lista.
+                val swipe = swipeAction(torrent)
+                val swipeLabel = stringResource(swipe.label)
                 Box(Modifier.animateItem()) {
-                    TorrentItem(
+                    // Deslizar inicia ou pausa; desligado durante a seleção.
+                    SwipeToToggle(
                         torrent,
-                        selected = selected,
-                        // Toque longo começa a seleção; depois, um toque marca ou desmarca.
-                        modifier = Modifier
-                            .semantics { this.selected = selected }
-                            .combinedClickable(
-                                onClick = {
-                                    if (state.selected.isNotEmpty()) toggle()
-                                    else actions.onOpen(torrent.hashString)
-                                },
-                                onLongClickLabel = stringResource(R.string.select),
-                                onLongClick = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    toggle()
-                                },
-                            ),
-                    )
+                        enabled = state.selected.isEmpty(),
+                        onSwipe = { actions.onSwipe(torrent.hashString, it) },
+                    ) {
+                        TorrentItem(
+                            torrent,
+                            selected = selected,
+                            // Toque longo começa a seleção; depois, um toque marca ou desmarca.
+                            modifier = Modifier
+                                .semantics {
+                                    this.selected = selected
+                                    // O leitor de tela não desliza: oferece a mesma ação no menu.
+                                    customActions = listOf(
+                                        CustomAccessibilityAction(swipeLabel) {
+                                            actions.onSwipe(torrent.hashString, swipe)
+                                            true
+                                        },
+                                    )
+                                }
+                                .combinedClickable(
+                                    onClick = {
+                                        if (state.selected.isNotEmpty()) toggle()
+                                        else actions.onOpen(torrent.hashString)
+                                    },
+                                    onLongClickLabel = stringResource(R.string.select),
+                                    onLongClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        toggle()
+                                    },
+                                ),
+                        )
+                    }
                 }
             }
         }

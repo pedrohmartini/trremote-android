@@ -13,6 +13,8 @@ nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app
 - Seleção: ações numa barra flutuante embaixo e contagem de selecionados na barra de cima.
 - Detalhes do torrent: cabeçalho com anel de progresso, aba Geral em blocos (Transferência,
   Atividade, Informações) e cartões nas abas Arquivos, Peers e Trackers.
+- Deslizar o cartão de um torrent para o lado inicia ou pausa.
+- Botão "+ Adicionar", que encolhe para só o "+" ao rolar a lista.
 
 ## [0.2.0] - 2026-12-08
 
