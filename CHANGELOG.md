@@ -4,7 +4,9 @@ Versionamento [SemVer](https://semver.org/lang/pt-BR/) com `0.`: **MINOR** para 
 nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app/build.gradle.kts`
 (`versionName`, com `versionCode` sempre crescente).
 
-## [Não lançado]
+## [0.2.1] - 2026-12-21
+
+Visual novo, no estilo Material 3 Expressive.
 
 - Visual novo da lista: cada torrent num cartão arredondado, com ícone colorido do estado, barra de
   progresso ondulada enquanto baixa e velocidades só quando há tráfego.
