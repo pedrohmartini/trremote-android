@@ -4,6 +4,14 @@ Versionamento [SemVer](https://semver.org/lang/pt-BR/) com `0.`: **MINOR** para 
 nova, **PATCH** para correção e ajuste de texto/layout. A versão fica em `app/build.gradle.kts`
 (`versionName`, com `versionCode` sempre crescente).
 
+## [Não lançado]
+
+- Visual novo da lista: cada torrent num cartão arredondado, com ícone colorido do estado, barra de
+  progresso ondulada enquanto baixa e velocidades só quando há tráfego.
+- Barra de cima maior, que encolhe ao rolar a lista; busca em formato de pílula; aviso do modo
+  tartaruga ao lado das velocidades.
+- Seleção: ações numa barra flutuante embaixo e contagem de selecionados na barra de cima.
+
 ## [0.2.0] - 2026-12-08
 
 - Modo tartaruga: botão na barra de cima liga e desliga os limites alternativos do servidor.

@@ -80,6 +80,10 @@
     <string name="select">Selecionar</string>
     <string name="select_all">Selecionar todos</string>
     <string name="cancel_selection">Cancelar seleção</string>
+    <plurals name="selected_count">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="other">%1$d selecionados</item>
+    </plurals>
     <string name="more_actions">Mais ações</string>
     <string name="action_start">Iniciar</string>
     <string name="action_start_now">Iniciar agora</string>

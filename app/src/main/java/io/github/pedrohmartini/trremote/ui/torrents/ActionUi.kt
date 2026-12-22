@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.pedrohmartini.trremote.R
 
-/** Botões de ação da barra do topo: usados na seleção e na tela de detalhes. */
+/** Botões de ação: na barra flutuante da seleção e no topo da tela de detalhes. */
 @Composable
 fun TorrentActionButtons(
     onAction: (TorrentAction) -> Unit,

@@ -6,16 +6,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -23,12 +26,18 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,10 +62,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -145,7 +157,7 @@ fun TorrentListScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -176,10 +188,18 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
     val snackbar = rememberNoticeSnackbar(state.notice, actions.onNoticeShown)
     TurtleSnackbar(state.turtleNotice, snackbar, actions.onTurtleNoticeShown)
 
+    // Liga a rolagem da lista à barra: ela encolhe quando a lista sobe.
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { SnackbarHost(snackbar) },
+        // Na seleção, o lugar do botão "+" vira a barra de ações, centralizada embaixo.
+        floatingActionButtonPosition = if (selecting) FabPosition.Center else FabPosition.End,
         floatingActionButton = {
-            if (state.active != null && !selecting) {
+            if (selecting) {
+                SelectionToolbar(actions.onAction, onRemove = { confirmRemove = true })
+            } else if (state.active != null) {
                 FloatingActionButton(onClick = actions.onAdd) {
                     Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_torrent))
                 }
@@ -187,36 +207,28 @@ fun TorrentListContent(state: TorrentListState, actions: TorrentListActions) {
         },
         topBar = {
             if (selecting) {
-                SelectionBar(state.selected.size, actions, onRemove = { confirmRemove = true })
-            } else TopAppBar(
-                title = {
-                    if (searching) SearchField(state.query, actions.onQuery)
-                    else ServerTitle(state, actions)
-                },
+                SelectionBar(state.selected.size, actions)
+            } else if (searching) {
+                TopAppBar(title = { SearchField(state.query, actions.onQuery, closeSearch) })
+            } else MediumFlexibleTopAppBar(
+                title = { ServerName(state, actions) },
+                subtitle = { ServerSpeeds(state) },
                 actions = {
-                    if (searching) {
-                        IconButton(onClick = closeSearch) {
+                    state.session?.let {
+                        TurtleButton(it.altSpeedEnabled, actions.onToggleTurtle)
+                    }
+                    if (state.active != null) {
+                        IconButton(onClick = { searching = true }) {
                             Icon(
-                                painterResource(R.drawable.ic_close),
-                                stringResource(R.string.close_search),
+                                painterResource(R.drawable.ic_search),
+                                stringResource(R.string.search),
                             )
                         }
-                    } else {
-                        state.session?.let {
-                            TurtleButton(it.altSpeedEnabled, actions.onToggleTurtle)
-                        }
-                        if (state.active != null) {
-                            IconButton(onClick = { searching = true }) {
-                                Icon(
-                                    painterResource(R.drawable.ic_search),
-                                    stringResource(R.string.search),
-                                )
-                            }
-                            SortButton(state.order, actions.onSort)
-                        }
-                        MoreButton(state.active != null, actions)
+                        SortButton(state.order, actions.onSort)
                     }
+                    MoreButton(state.active != null, actions)
                 },
+                scrollBehavior = scrollBehavior,
             )
         },
     ) { innerPadding ->
@@ -266,7 +278,7 @@ private fun TorrentRows(state: TorrentListState, actions: TorrentListActions) {
             Modifier.fillMaxSize(),
             state = listState,
             // Espaço no fim para o botão "+" não cobrir o último torrent.
-            contentPadding = PaddingValues(bottom = 88.dp),
+            contentPadding = PaddingValues(top = 4.dp, bottom = 88.dp),
         ) {
             if (state.visible.isEmpty()) {
                 // Dentro da lista para o "puxar para atualizar" continuar funcionando.
@@ -283,78 +295,90 @@ private fun TorrentRows(state: TorrentListState, actions: TorrentListActions) {
             items(state.visible, key = { it.id }) { torrent ->
                 val selected = torrent.hashString in state.selected
                 val toggle = { actions.onToggleSelection(torrent.hashString) }
-                TorrentItem(
-                    torrent,
-                    selected = selected,
-                    // Toque longo começa a seleção; depois, um toque marca ou desmarca.
-                    modifier = Modifier
-                        .semantics { this.selected = selected }
-                        .combinedClickable(
-                            onClick = {
-                                if (state.selected.isNotEmpty()) toggle()
-                                else actions.onOpen(torrent.hashString)
-                            },
-                            onLongClickLabel = stringResource(R.string.select),
-                            onLongClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                toggle()
-                            },
-                        ),
-                )
-                HorizontalDivider()
+                // Anima a entrada, a saída e a troca de posição na lista.
+                Box(Modifier.animateItem()) {
+                    TorrentItem(
+                        torrent,
+                        selected = selected,
+                        // Toque longo começa a seleção; depois, um toque marca ou desmarca.
+                        modifier = Modifier
+                            .semantics { this.selected = selected }
+                            .combinedClickable(
+                                onClick = {
+                                    if (state.selected.isNotEmpty()) toggle()
+                                    else actions.onOpen(torrent.hashString)
+                                },
+                                onLongClickLabel = stringResource(R.string.select),
+                                onLongClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    toggle()
+                                },
+                            ),
+                    )
+                }
             }
         }
     }
 }
 
-/** Barra que substitui a do topo enquanto há torrents marcados. */
+/** Barra do topo enquanto há torrents marcados: quantos são e "selecionar todos". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SelectionBar(count: Int, actions: TorrentListActions, onRemove: () -> Unit) {
+private fun SelectionBar(count: Int, actions: TorrentListActions) {
     TopAppBar(
         navigationIcon = {
             IconButton(onClick = actions.onClearSelection) {
                 Icon(painterResource(R.drawable.ic_close), stringResource(R.string.cancel_selection))
             }
         },
-        title = { Text("$count") },
+        title = { Text(pluralStringResource(R.plurals.selected_count, count, count)) },
         actions = {
-            TorrentActionButtons(actions.onAction, onRemove, onSelectAll = actions.onSelectAll)
+            IconButton(onClick = actions.onSelectAll) {
+                Icon(painterResource(R.drawable.ic_select_all), stringResource(R.string.select_all))
+            }
         },
+        // Mesma cor da seleção nos cartões: deixa claro que a tela está em outro modo.
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        ),
     )
 }
 
-/** Nome do servidor (toque para trocar) e velocidades totais. */
+/** Ações sobre os marcados numa barra flutuante, perto do polegar. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ServerTitle(state: TorrentListState, actions: TorrentListActions) {
+private fun SelectionToolbar(onAction: (TorrentAction) -> Unit, onRemove: () -> Unit) {
+    HorizontalFloatingToolbar(
+        expanded = true,
+        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+    ) {
+        TorrentActionButtons(onAction, onRemove)
+    }
+}
+
+/** Nome do servidor; um toque abre a lista para trocar. */
+@Composable
+private fun ServerName(state: TorrentListState, actions: TorrentListActions) {
     var open by remember { mutableStateOf(false) }
     val active = state.active
     if (active == null) {
         Text(stringResource(R.string.app_name))
         return
     }
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.switch_server)) { open = true },
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    // O tamanho do texto vem da barra: grande aberta, menor quando encolhe.
+    Box {
+        Row(
+            Modifier.clickable(onClickLabel = stringResource(R.string.switch_server)) { open = true },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 active.name,
-                style = MaterialTheme.typography.titleLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
             Icon(painterResource(R.drawable.ic_arrow_drop_down), contentDescription = null)
         }
-        Text(
-            state.stats?.let {
-                "↓ ${formatSpeed(it.downloadSpeed)}   ↑ ${formatSpeed(it.uploadSpeed)}"
-            } ?: "—",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             state.profiles.forEach { profile ->
                 DropdownMenuItem(
@@ -380,23 +404,69 @@ private fun ServerTitle(state: TorrentListState, actions: TorrentListActions) {
     }
 }
 
+/** Velocidades totais do servidor; com o modo tartaruga ligado, avisa ao lado. */
 @Composable
-private fun SearchField(query: String, onQuery: (String) -> Unit) {
+private fun ServerSpeeds(state: TorrentListState) {
+    if (state.active == null) return
+    val colors = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            state.stats?.let {
+                "↓ ${formatSpeed(it.downloadSpeed)}   ↑ ${formatSpeed(it.uploadSpeed)}"
+            } ?: "—",
+            color = colors.onSurfaceVariant,
+            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+        )
+        if (state.session?.altSpeedEnabled == true) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_turtle),
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(stringResource(R.string.turtle_mode), color = colors.primary, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** Campo de busca em forma de pílula; filtra a lista enquanto se digita. */
+@Composable
+private fun SearchField(query: String, onQuery: (String) -> Unit, onClose: () -> Unit) {
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val container = MaterialTheme.colorScheme.surfaceContainerHigh
     TextField(
         value = query,
         onValueChange = onQuery,
         placeholder = { Text(stringResource(R.string.search_hint)) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+        trailingIcon = {
+            IconButton(onClick = onClose) {
+                Icon(painterResource(R.drawable.ic_close), stringResource(R.string.close_search))
+            }
+        },
         singleLine = true,
+        shape = CircleShape,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
+            focusedContainerColor = container,
+            unfocusedContainerColor = container,
+            // Sem a linha embaixo do campo: a pílula já mostra onde digitar.
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
         ),
         modifier = Modifier
             .fillMaxWidth()
+            .padding(end = 16.dp)
             .focusRequester(focus),
     )
     LaunchedEffect(Unit) {
